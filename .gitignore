@@ -1,0 +1,34 @@
+# dependencies
+node_modules/
+
+# builds
+dist/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# local data and reports
+.data/
+coverage/
+test-results/
+playwright-report/
+*.log
+
+# hosting
+.vercel/
+
+# personal notes
+private/
+Work.md
+
+# editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
