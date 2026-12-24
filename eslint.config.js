@@ -50,6 +50,9 @@ export default defineConfig([
     basePath: 'apps/web',
     extends: [nextVitals],
     settings: { next: { rootDir: 'apps/web' } },
+    // The pictures are small, already compressed, and always shown at the same size. Sending them
+    // through an image server would only cost time.
+    rules: { '@next/next/no-img-element': 'off' },
   },
   {
     files: ['apps/web/public/sw.js'],
