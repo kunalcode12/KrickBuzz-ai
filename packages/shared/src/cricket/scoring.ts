@@ -1,3 +1,4 @@
+import { surname } from './players';
 import type {
   Ball,
   BallMark,
@@ -25,8 +26,6 @@ export const WICKETS_PER_SIDE = 10;
 const MAX_LEGAL_BALLS = BALLS_PER_OVER * OVERS_PER_SIDE;
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
-
-export const surname = (name: string) => name.slice(name.lastIndexOf(' ') + 1);
 
 export const isLegal = (extraType: ExtraType | null) =>
   extraType !== 'wide' && extraType !== 'noball';
@@ -64,6 +63,8 @@ export function dismissalText(wicket: Wicket, bowler: string): string {
       return wicket.fielder === bowler ? `c & b ${by}` : `c ${fielder} b ${by}`;
     case 'stumped':
       return `st ${fielder} b ${by}`;
+    case 'hit wicket':
+      return `hit wicket b ${by}`;
     case 'run out':
       return fielder ? `run out (${fielder})` : 'run out';
   }
@@ -246,7 +247,13 @@ export function applyDelivery(innings: InningsState, d: Delivery): InningsState 
   let batters = updateBatters(innings.batters, d);
   let striker: string | null = d.batter;
   let nonStriker: string | null = d.nonStriker;
-  if (runsRun(d) % 2 === 1) [striker, nonStriker] = [nonStriker, striker];
+  const swapEnds = runsRun(d) % 2 === 1;
+  if (swapEnds !== (d.detail.crossed === true)) [striker, nonStriker] = [nonStriker, striker];
+
+  const closed =
+    wickets === WICKETS_PER_SIDE ||
+    legalBalls === MAX_LEGAL_BALLS ||
+    (innings.target !== null && runs >= innings.target);
 
   const stand = innings.partnerships.at(-1)!;
   const partnerships = [
@@ -262,7 +269,8 @@ export function applyDelivery(innings: InningsState, d: Delivery): InningsState 
   if (d.wicket) {
     const out = d.wicket.player;
     falls = [...falls, { wicket: wickets, player: out, runs, overs: formatOvers(legalBalls) }];
-    const incoming = innings.batting.lineup[batters.length] ?? null;
+    // Nobody walks out to bat when the innings is over.
+    const incoming = (!closed && innings.batting.lineup[batters.length]) || null;
     if (striker === out) striker = incoming;
     else nonStriker = incoming;
     if (incoming) {
@@ -272,11 +280,6 @@ export function applyDelivery(innings: InningsState, d: Delivery): InningsState 
     }
   }
   if (overDone) [striker, nonStriker] = [nonStriker, striker];
-
-  const closed =
-    wickets === WICKETS_PER_SIDE ||
-    legalBalls === MAX_LEGAL_BALLS ||
-    (innings.target !== null && runs >= innings.target);
 
   return {
     ...innings,

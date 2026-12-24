@@ -2,11 +2,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import {
   applyBall,
   bucketFor,
-  describeBall,
-  isLegal,
-  scoreLine,
   type Ball,
-  type Delivery,
   type ForcedOutcome,
   type InningsState,
   type MatchResult,
@@ -15,6 +11,7 @@ import { createGate } from '../lib/async';
 import type { Logger } from '../lib/logger';
 import type { MatchFeed } from '../matches/match.feed';
 import { LostTurnError, type Lease, type MatchStore } from '../matches/match.store';
+import { toBall } from './ball';
 import { nextDelivery } from './engine';
 import type { Rng } from './rng';
 import { createFixture } from './schedule';
@@ -146,7 +143,7 @@ export class MatchRunner {
     const seq = state.lastSeq + 1;
     const after = applyBall(state, { ...delivery, seq });
     const innings = after.innings[delivery.innings - 1]!;
-    const ball = toBall(id, seq, delivery, innings);
+    const ball = toBall(id, seq, delivery, innings, new Date());
     const next = after.result ? createFixture(id, state.fixture.number + 1, rng) : null;
 
     // Save first, then tell the fans. Nobody ever sees a ball that is not in the database.
@@ -175,19 +172,4 @@ export class MatchRunner {
     for (const listener of this.listeners) listener(event);
     return ball;
   }
-}
-
-function toBall(matchId: string, seq: number, d: Delivery, innings: InningsState): Ball {
-  return {
-    type: 'ball',
-    matchId,
-    seq,
-    ...d,
-    runs: d.batRuns + d.extras,
-    legal: isLegal(d.extraType),
-    score: scoreLine(innings),
-    commentary: describeBall(d, innings, seq),
-    commentaryBy: 'auto',
-    bowledAt: new Date().toISOString(),
-  };
 }

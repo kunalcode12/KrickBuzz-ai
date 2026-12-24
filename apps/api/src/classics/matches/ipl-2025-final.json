@@ -1,0 +1,124 @@
+{
+  "id": "ipl-2025-final",
+  "competition": "ipl",
+  "title": "IPL 2025 final",
+  "date": "2025-06-03",
+  "venue": "Narendra Modi Stadium, Ahmedabad",
+  "tagline": "Eighteen seasons, and neither side has ever won it.",
+  "stars": [
+    "Virat Kohli",
+    "Shreyas Iyer",
+    "Krunal Pandya"
+  ],
+  "toss": {
+    "wonBy": "PBKS",
+    "chose": "field"
+  },
+  "teams": [
+    {
+      "code": "RCB",
+      "name": "Royal Challengers Bengaluru",
+      "city": "Bengaluru",
+      "colour": "coral",
+      "keeper": "Jitesh Sharma",
+      "lineup": [
+        "Phil Salt",
+        "Virat Kohli",
+        "Mayank Agarwal",
+        "Rajat Patidar",
+        "Liam Livingstone",
+        "Jitesh Sharma",
+        "Romario Shepherd",
+        "Krunal Pandya",
+        "Bhuvneshwar Kumar",
+        "Yash Dayal",
+        "Suyash Sharma",
+        "Josh Hazlewood"
+      ]
+    },
+    {
+      "code": "PBKS",
+      "name": "Punjab Kings",
+      "city": "Punjab",
+      "colour": "gold",
+      "keeper": "Josh Inglis",
+      "lineup": [
+        "Priyansh Arya",
+        "Prabhsimran Singh",
+        "Josh Inglis",
+        "Shreyas Iyer",
+        "Nehal Wadhera",
+        "Shashank Singh",
+        "Marcus Stoinis",
+        "Azmatullah Omarzai",
+        "Kyle Jamieson",
+        "Yuzvendra Chahal",
+        "Vijaykumar Vyshak",
+        "Arshdeep Singh"
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "runs": 190,
+      "wickets": 9,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 9.5
+    },
+    {
+      "runs": 184,
+      "wickets": 7,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 9.2
+    }
+  ],
+  "result": "Royal Challengers Bengaluru won by 6 runs",
+  "innings": [
+    [
+      "Arshdeep: wd, 0, 0, 6, 2, 4, 0",
+      "Jamieson: 1, 4, 0, W caught Iyer, 0, 1",
+      "Arshdeep: 2, 0, 1, 1, wd, 0, 6",
+      "Jamieson: 4, 1, 4, 0, 0, 0",
+      "Omarzai: 1, 1, 1, 1, 2, 1",
+      "Vyshak: 0, 1, 2, 4, 2, 0",
+      "Chahal: 1, W caught Arshdeep, 1, 2, 1, 1",
+      "Vyshak: 4, 0, 1, 1, 1, 1",
+      "Chahal: 0, 1, 6, 2, 1, 1",
+      "Omarzai: 1, 0, 1, 4, 1, 0",
+      "Jamieson: 1, 2, 6, 0, W lbw, 1",
+      "Chahal: 1, 1, 1, 0, 2, 1",
+      "Vyshak: 1, 1, 1, wd, 1, wd, 1, 1",
+      "Chahal: 6, 1, 4, 1, 1, 1",
+      "Omarzai: 1, wd, 1, 1, wd, 1, W caught Omarzai, 1",
+      "Arshdeep: 1, 1, 4, 4, 1, 2",
+      "Jamieson: 6, wd, 6, 1, wd, 6, wd, W lbw, 1",
+      "Vyshak: 2, 1, 0, W bowled, 1, 1",
+      "Omarzai: 1, 1, 1, 1, 4, 6",
+      "Arshdeep: 1, W lbw, 1, W caught Iyer, 1, W caught Arya"
+    ],
+    [
+      "Bhuvneshwar: 4, 1, 1, 0, 1, 6",
+      "Dayal: 0, 4, 1, 0, 1, 4lb",
+      "Hazlewood: 0, 1, 1, 1, 0, 2",
+      "Bhuvneshwar: 2, 1, 0, 0, 1, 0",
+      "Hazlewood: wd, 0, 4, 4, 1, 1, W caught Salt",
+      "Dayal: 1, 2, 0, 0, 6, 0",
+      "Krunal: 0, 1, 0, 1, 0, 1",
+      "Suyash: 1, 6, 1, 0, 6, 1",
+      "Krunal: 1, 1, W caught Bhuvneshwar, 1, 0, 1",
+      "Shepherd: 4, 0, 1, W caught Jitesh, 1, 1",
+      "Krunal: 6, 0, 1, 0, 0, 0",
+      "Shepherd: 1, 0, wd, 0, 1, 6, 1",
+      "Krunal: W caught Livingstone, 0, 0, 1, 1, 1",
+      "Suyash: 1lb, 0, 2, 0, 1, 1",
+      "Shepherd: 4, 1, 6, 1, 0, 1",
+      "Hazlewood: 1, 1, 6, 1lb, wd, 1, 6",
+      "Bhuvneshwar: 0, W caught Krunal, 6, W caught Dayal, 1, 1",
+      "Dayal: 1lb, W caught sub, 1lb, 2, 1, 0",
+      "Bhuvneshwar: 6, 0, 0, 4, 2, 1",
+      "Hazlewood: 0, 0, 6, 4, 6, 6"
+    ]
+  ]
+}

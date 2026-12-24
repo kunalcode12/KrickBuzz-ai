@@ -1,0 +1,122 @@
+{
+  "id": "ipl-2014-final",
+  "competition": "ipl",
+  "title": "IPL 2014 final",
+  "date": "2014-06-01",
+  "venue": "M Chinnaswamy Stadium, Bengaluru",
+  "tagline": "The first hundred in an IPL final, and it may not be enough.",
+  "stars": [
+    "Sunil Narine",
+    "Wriddhiman Saha",
+    "Manish Pandey"
+  ],
+  "toss": {
+    "wonBy": "KKR",
+    "chose": "field"
+  },
+  "teams": [
+    {
+      "code": "KXIP",
+      "name": "Kings XI Punjab",
+      "city": "Punjab",
+      "colour": "rose",
+      "keeper": "Wriddhiman Saha",
+      "lineup": [
+        "Virender Sehwag",
+        "Manan Vohra",
+        "George Bailey",
+        "Wriddhiman Saha",
+        "Glenn Maxwell",
+        "David Miller",
+        "Axar Patel",
+        "Mitchell Johnson",
+        "Lakshmipathy Balaji",
+        "Karanveer Singh",
+        "Parvinder Awana"
+      ]
+    },
+    {
+      "code": "KKR",
+      "name": "Kolkata Knight Riders",
+      "city": "Kolkata",
+      "colour": "violet",
+      "keeper": "Robin Uthappa",
+      "lineup": [
+        "Robin Uthappa",
+        "Gautam Gambhir",
+        "Manish Pandey",
+        "Yusuf Pathan",
+        "Shakib Al Hasan",
+        "Ryan ten Doeschate",
+        "Suryakumar Yadav",
+        "Piyush Chawla",
+        "Sunil Narine",
+        "Morne Morkel",
+        "Umesh Yadav"
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "runs": 199,
+      "wickets": 4,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 9.95
+    },
+    {
+      "runs": 200,
+      "wickets": 7,
+      "overs": "19.3",
+      "legalBalls": 117,
+      "runRate": 10.26
+    }
+  ],
+  "result": "Kolkata Knight Riders won by 3 wickets",
+  "innings": [
+    [
+      "Morkel: 1lb, 2, 0, 4, 2, 0",
+      "Umesh: 0, 0, 0, 1, 1, 4",
+      "Morkel: 0, 4, 0, 0, 2, 0",
+      "Umesh: 0, 0, 2, W caught Gambhir (crossed), 0, 1",
+      "Morkel: 1, 1, 0, 2, 2, 0",
+      "Narine: W bowled, 0, 0, 2, 0, 0",
+      "Shakib: 1, 0, 1, 1, 1, 0",
+      "Chawla: 2, 4, 1, 0, 6, 1",
+      "Shakib: 0, 1, 1, 1, 1, 0",
+      "Chawla: 1, 1, 1, 0, 1, 0",
+      "Shakib: 2, 0, 1, 0, 6, 0",
+      "Chawla: 0, 2, 1, 6, 6, 0",
+      "Shakib: 1, 1lb, 1, 2, 1, 4",
+      "Narine: 0, 6, 4, 4, 1, 4",
+      "Morkel: 1, 6, 4, 1, 6, 2",
+      "Narine: 0, 1, 1, nb, 4, 1, 1",
+      "Umesh: 4, 0, 4, 3wd, 1, 1lb, 6",
+      "Chawla: W caught Chawla (crossed), 4, 2, 4, 1, W caught Morkel",
+      "Narine: 0, 0, 6, 4, 6, 1lb",
+      "Umesh: 0, 4, 4, 2, 1, 1"
+    ],
+    [
+      "Johnson: 4, 1, 1, W caught Axar, 4, 0",
+      "Balaji: 4, 0, 2, 1, 1, 1",
+      "Johnson: wd, 4, wd, 1, 1, 0, 0, 4",
+      "Awana: 1, 1, 4, 0, 2, 1",
+      "Balaji: 4, 0, 0, 1, 1, 2",
+      "Awana: 1, 1, 1, 5, 1, 2",
+      "Karanveer: W caught Miller (crossed), 6, 0, 1, 0, 1",
+      "Balaji: 0, 1, 0, 4, 1, 0",
+      "Karanveer: 1, 6, 6, 1, 0, 0",
+      "Axar: 1, 0, 0, 1, 0, 0",
+      "Awana: 4, 6, 0, 1, 1, 6",
+      "Axar: 0, 0, 1, 0, 1, 1",
+      "Balaji: 2, 6, 2, 1, 1, 6",
+      "Karanveer: 0, 1, wd, W caught Maxwell (crossed), 6, wd, 4, 1",
+      "Johnson: 1, 0, 2, 2, 0, 4",
+      "Axar: 1, 4, W run out Bailey (crossed), 1, 0, 4",
+      "Karanveer: 6, 1, W caught Miller (crossed), 6, 4, wd, W caught Bailey",
+      "Axar: 1, wd, 1, 1, 1, 0, 1",
+      "Johnson: 2, W caught Vohra (crossed), 1, 0, 1, 6",
+      "Awana: 0, 1, 4"
+    ]
+  ]
+}

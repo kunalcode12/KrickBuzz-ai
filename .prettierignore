@@ -1,8 +1,9 @@
 node_modules
 dist
 .next
+apps/api/src/classics/*.json
+apps/api/src/classics/matches
 apps/api/src/db/migrations
-apps/web/AGENTS.md
 package-lock.json
 private
 Work.md

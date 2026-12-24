@@ -1,0 +1,122 @@
+{
+  "id": "wc-2007-ind-eng",
+  "competition": "worldcup",
+  "title": "India v England, World Cup 2007",
+  "date": "2007-09-19",
+  "venue": "Kingsmead, Durban",
+  "tagline": "One over from Stuart Broad to Yuvraj Singh.",
+  "stars": [
+    "Yuvraj Singh",
+    "Stuart Broad",
+    "Kevin Pietersen"
+  ],
+  "toss": {
+    "wonBy": "IND",
+    "chose": "bat"
+  },
+  "teams": [
+    {
+      "code": "IND",
+      "name": "India",
+      "city": "India",
+      "colour": "sky",
+      "keeper": "MS Dhoni",
+      "lineup": [
+        "Gautam Gambhir",
+        "Virender Sehwag",
+        "Robin Uthappa",
+        "MS Dhoni",
+        "Yuvraj Singh",
+        "Irfan Pathan",
+        "Rohit Sharma",
+        "Harbhajan Singh",
+        "Joginder Sharma",
+        "S Sreesanth",
+        "RP Singh"
+      ]
+    },
+    {
+      "code": "ENG",
+      "name": "England",
+      "city": "England",
+      "colour": "coral",
+      "keeper": "Vikram Solanki",
+      "lineup": [
+        "Darren Maddy",
+        "Vikram Solanki",
+        "Kevin Pietersen",
+        "Paul Collingwood",
+        "Owais Shah",
+        "Andrew Flintoff",
+        "Luke Wright",
+        "Dimitri Mascarenhas",
+        "Chris Tremlett",
+        "Stuart Broad",
+        "James Anderson"
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "runs": 218,
+      "wickets": 4,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 10.9
+    },
+    {
+      "runs": 200,
+      "wickets": 6,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 10
+    }
+  ],
+  "result": "India won by 18 runs",
+  "innings": [
+    [
+      "Anderson: wd, 0, 0, 1, wd, wd, 4lb, 0, 1lb",
+      "Broad: 0, 0, 1, 0, 1, wd, 1",
+      "Flintoff: 2, 0, 0, 1, 0, 1",
+      "Anderson: 1, 1, 2, 2, 0, 0",
+      "Broad: 1, 6, 1, 0, wd, 0, 3",
+      "Flintoff: 0, 2, 0, 0, wd, 2, 1",
+      "Mascarenhas: 4, 1, 1, 6, 2, 1",
+      "Tremlett: 6, 1, 4, 1nb, 0, 1, 0",
+      "Anderson: 0, 1, 1, 0, 1, 4",
+      "Collingwood: 1, 0, 1, 6, 4, 1",
+      "Broad: 2, 1, 0, 1, 0, 4",
+      "Tremlett: 4, 2wd, 4, 1, 1lb, 0, 0",
+      "Anderson: 1, 1, 1, 1, wd, 2, 1",
+      "Maddy: 0, 4, 4, 1, 1, 1lb",
+      "Tremlett: 4, 1, 2, W bowled, 1, 1",
+      "Maddy: 4, 2, W caught Broad, 0, 2, 2",
+      "Tremlett: 4, 1, 1, wd, W bowled, 0, 4",
+      "Flintoff: 1, 1, 1, 4, 4, 1",
+      "Broad: 6, 6, 6, 6, 6, 6",
+      "Flintoff: 1, 0, 2, 6, W caught Collingwood (crossed), 2"
+    ],
+    [
+      "Sreesanth: 0, 0, 1, 0, 1, 1",
+      "RP Singh: 2, 1lb, 4, 0, 0, 1",
+      "Sreesanth: 0, 1, 4, 1, 1, 1",
+      "RP Singh: 4, 1, 4, 1, 1, 0",
+      "Joginder: 0, 4, 0, 1, 4, 6",
+      "Irfan: 0, 6, 2, W caught Gambhir (crossed), 0, 4",
+      "Harbhajan: 1, 1, 1, 2lb, 1, 2",
+      "Joginder: 0, 2, 1, 1, 1, 4",
+      "Harbhajan: 4, 1, 1lb, 1, 1, 1",
+      "Sreesanth: 1, 4, 2, 2, 1, 1",
+      "Irfan: 1, 1, W caught Rohit (crossed), 1, 1, 1",
+      "Joginder: 2, 1, 4, 1, 6, 4",
+      "Irfan: 1, 1, 0, 0, 0, 1",
+      "RP Singh: 1, 1, 1, 1, 1, 1",
+      "Harbhajan: W caught Harbhajan, 1, 1, wd, 4, 1, 1",
+      "Sreesanth: 6, 4, 1, wd, 0, 4, 0",
+      "Joginder: 1, 1lb, 3, 6, 4, 1",
+      "RP Singh: 0, 0, 3wd, W caught Joginder (crossed), 0, W bowled, 1",
+      "Harbhajan: 0, 5wd, 1, 1, 2, 1, 2",
+      "Irfan: 1, 1, wd, 4, 6, W caught Harbhajan (crossed), 4"
+    ]
+  ]
+}

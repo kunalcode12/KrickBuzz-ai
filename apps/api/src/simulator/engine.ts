@@ -10,8 +10,8 @@ import {
   type Wicket,
 } from '@krikbuzz/shared';
 import { choose, weighted, type Rng } from './rng';
-import { playDot, playShot } from './shots';
-import { playerNamed, type Player } from './teams';
+import { playDot, playShot, wicketDetail } from './shots';
+import { playerNamed, type Player } from './skills';
 
 const MAX_OVERS_PER_BOWLER = 4;
 
@@ -119,61 +119,31 @@ function takeWicket(
     ['run out', 6],
     ['stumped', bowler.style === 'spin' ? 8 : 0],
   ] as const);
-  const onTheStumps = (length: string[]) => ({
-    length: choose(rng, length),
-    line: 'on the stumps',
-    shot: 'missed',
-    region: 'the stumps',
-  });
-  const out = (wicket: Wicket, detail: Delivery['detail'], batRuns = 0) => ({
+  const out = (wicket: Wicket, batRuns = 0) => ({
     wicket,
-    detail,
+    detail: wicketDetail(rng, wicket, { bowler: bowler.name, keeper, style: bowler.style }),
     batRuns,
   });
+  const player = base.batter;
 
   switch (kind) {
     case 'bowled':
-      return out({ kind, player: base.batter }, onTheStumps(['Yorker', 'Full', 'Good length']));
     case 'lbw':
-      return out({ kind, player: base.batter }, onTheStumps(['Full', 'Good length']));
+      return out({ kind, player });
     case 'stumped':
-      return out(
-        { kind, player: base.batter, fielder: keeper },
-        { length: 'Good length', line: 'outside off', shot: 'missed', region: 'the stumps' },
-      );
+      return out({ kind, player, fielder: keeper });
     case 'caught behind':
-      return out(
-        { kind: 'caught', player: base.batter, fielder: keeper },
-        {
-          length: choose(rng, ['Good length', 'Short of a length']),
-          line: 'outside off',
-          shot: 'edged',
-          region: 'behind the stumps',
-        },
-      );
+      return out({ kind: 'caught', player, fielder: keeper });
     case 'caught and bowled':
-      return out(
-        { kind: 'caught', player: base.batter, fielder: bowler.name },
-        { length: 'Full', line: 'on the stumps', shot: 'pushed', region: 'the bowler' },
-      );
-    case 'run out': {
-      const player = rng() < 0.5 ? base.batter : base.nonStriker;
-      const fielder = choose(
-        rng,
-        lineup.filter((n) => n !== bowler.name),
-      );
-      return out(
-        { kind, player, fielder },
-        playShot(rng, 'ground', bowler.style),
-        rng() < 0.3 ? 1 : 0,
-      );
-    }
+      return out({ kind: 'caught', player, fielder: bowler.name });
     case 'caught': {
-      const fielder = choose(
-        rng,
-        lineup.filter((n) => n !== bowler.name && n !== keeper),
-      );
-      return out({ kind, player: base.batter, fielder }, playShot(rng, 'caught', bowler.style));
+      const others = lineup.filter((name) => name !== bowler.name && name !== keeper);
+      return out({ kind, player, fielder: choose(rng, others) });
+    }
+    case 'run out': {
+      const either = choose(rng, [base.batter, base.nonStriker]);
+      const others = lineup.filter((name) => name !== bowler.name);
+      return out({ kind, player: either, fielder: choose(rng, others) }, rng() < 0.3 ? 1 : 0);
     }
   }
 }

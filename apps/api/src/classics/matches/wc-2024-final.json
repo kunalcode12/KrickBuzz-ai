@@ -1,0 +1,122 @@
+{
+  "id": "wc-2024-final",
+  "competition": "worldcup",
+  "title": "T20 World Cup 2024 final",
+  "date": "2024-06-29",
+  "venue": "Kensington Oval, Bridgetown",
+  "tagline": "Thirty needed off thirty balls. Then Bumrah comes back.",
+  "stars": [
+    "Virat Kohli",
+    "Jasprit Bumrah",
+    "Aiden Markram"
+  ],
+  "toss": {
+    "wonBy": "IND",
+    "chose": "bat"
+  },
+  "teams": [
+    {
+      "code": "IND",
+      "name": "India",
+      "city": "India",
+      "colour": "sky",
+      "keeper": "Rishabh Pant",
+      "lineup": [
+        "Rohit Sharma",
+        "Virat Kohli",
+        "Rishabh Pant",
+        "Suryakumar Yadav",
+        "Axar Patel",
+        "Shivam Dube",
+        "Hardik Pandya",
+        "Ravindra Jadeja",
+        "Kuldeep Yadav",
+        "Arshdeep Singh",
+        "Jasprit Bumrah"
+      ]
+    },
+    {
+      "code": "SA",
+      "name": "South Africa",
+      "city": "South Africa",
+      "colour": "lime",
+      "keeper": "Quinton de Kock",
+      "lineup": [
+        "Reeza Hendricks",
+        "Quinton de Kock",
+        "Aiden Markram",
+        "Tristan Stubbs",
+        "Heinrich Klaasen",
+        "David Miller",
+        "Marco Jansen",
+        "Keshav Maharaj",
+        "Kagiso Rabada",
+        "Anrich Nortje",
+        "Tabraiz Shamsi"
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "runs": 176,
+      "wickets": 7,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 8.8
+    },
+    {
+      "runs": 169,
+      "wickets": 8,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 8.45
+    }
+  ],
+  "result": "India won by 7 runs",
+  "innings": [
+    [
+      "Jansen: 1, 4, 4, 2, 0, 4",
+      "Maharaj: 4, 4, 0, W caught Klaasen, 0, W caught de Kock",
+      "Rabada: 0, 0, 0, 1, 0, 2",
+      "Maharaj: 2, 0, 0, 4, 0, 0",
+      "Rabada: 1, 1, W caught Klaasen, 4, 0, 1",
+      "Markram: 1, 1, 1, 1, 1, 1",
+      "Nortje: 1, 0, 1, 0, 1, 1",
+      "Markram: 1, 1, 6, 0, 1, 1",
+      "Maharaj: 1, 1, 1, 6, 0, 0",
+      "Shamsi: wd, 1, 0, 0, 1, 2, 2",
+      "Jansen: 1, 1, 1, 1, 1, wd, 1",
+      "Shamsi: 0, 1, 1, 1, 6, 2",
+      "Nortje: 1, 1, 0, 1, wd, 0, 1",
+      "Rabada: 6, 1, wd, W run out de Kock (non-striker), 1, 0, 1",
+      "Jansen: 6, 1, 0, 1, 1, 1",
+      "Shamsi: 1, 0, 1, 1, 4, 1",
+      "Nortje: 1, 1, 1, 0, 1, 4",
+      "Rabada: 6, 2, 4, 1, wd, 1, 1",
+      "Jansen: nb, 0, 4, 2, 6, W caught Rabada, 4",
+      "Nortje: wd, 1, 1, 4, W caught Miller, 2, W caught Maharaj"
+    ],
+    [
+      "Arshdeep: 0, 0, 1lb, 0, 1, 4",
+      "Bumrah: 0, 1lb, W bowled, 4, 0, 0",
+      "Arshdeep: 1, 0, W caught Pant, 1, 0, 1",
+      "Bumrah: 4, 2, 1, 0, 0, 1",
+      "Axar: 0, 4, 0, 1, 4, 1",
+      "Kuldeep: 1, 2, 2, 1, 0, 4",
+      "Axar: 1, 1, 4, 1, 0, 0",
+      "Kuldeep: 4, 1, 1, 1, 0, 6",
+      "Axar: 6, 1, 1, 0, W bowled, 1lb",
+      "Hardik: 0, 0, 0, 6, 1nb, 1, 1",
+      "Jadeja: 1, 1, 6, 1, 2, 1",
+      "Kuldeep: 1, 0, 6, 1, 0, 0",
+      "Arshdeep: 1, 4, W caught Kuldeep, 0, 1, 2",
+      "Kuldeep: 2, 0, 1, 1, 4, 6",
+      "Axar: 4, wd, wd, 0, 6, 6, 4, 2",
+      "Bumrah: 1, 2, 0, 0, 1, 0",
+      "Hardik: W caught Pant, 0, 1, 1, 1, 1",
+      "Bumrah: 0, 0, 1, W bowled, 0, 1",
+      "Arshdeep: 0, 0, 1, 2, 1, 0",
+      "Hardik: W caught Suryakumar, 4, 1b, 1lb, wd, W caught Suryakumar, 1"
+    ]
+  ]
+}

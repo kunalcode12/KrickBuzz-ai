@@ -1,0 +1,122 @@
+{
+  "id": "wc-2016-final",
+  "competition": "worldcup",
+  "title": "T20 World Cup 2016 final",
+  "date": "2016-04-03",
+  "venue": "Eden Gardens, Kolkata",
+  "tagline": "Nineteen needed off the last over. Remember the name.",
+  "stars": [
+    "Carlos Brathwaite",
+    "Joe Root",
+    "Ben Stokes"
+  ],
+  "toss": {
+    "wonBy": "WI",
+    "chose": "field"
+  },
+  "teams": [
+    {
+      "code": "ENG",
+      "name": "England",
+      "city": "England",
+      "colour": "coral",
+      "keeper": "Jos Buttler",
+      "lineup": [
+        "Jason Roy",
+        "Alex Hales",
+        "Joe Root",
+        "Eoin Morgan",
+        "Jos Buttler",
+        "Ben Stokes",
+        "Moeen Ali",
+        "Chris Jordan",
+        "David Willey",
+        "Liam Plunkett",
+        "Adil Rashid"
+      ]
+    },
+    {
+      "code": "WI",
+      "name": "West Indies",
+      "city": "West Indies",
+      "colour": "gold",
+      "keeper": "Denesh Ramdin",
+      "lineup": [
+        "Johnson Charles",
+        "Chris Gayle",
+        "Marlon Samuels",
+        "Lendl Simmons",
+        "Dwayne Bravo",
+        "Andre Russell",
+        "Daren Sammy",
+        "Carlos Brathwaite",
+        "Denesh Ramdin",
+        "Samuel Badree",
+        "Sulieman Benn"
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "runs": 155,
+      "wickets": 9,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 7.75
+    },
+    {
+      "runs": 161,
+      "wickets": 6,
+      "overs": "19.4",
+      "legalBalls": 118,
+      "runRate": 8.19
+    }
+  ],
+  "result": "West Indies won by 4 wickets",
+  "innings": [
+    [
+      "Badree: 0, W bowled, 1, 1, 4, 1",
+      "Russell: 0, 0, 1, 0, W caught Badree, 0",
+      "Badree: 1, 0, 0, 0, 0, 0",
+      "Benn: 0, 4, 1, 4, 1, 4",
+      "Badree: 0, 0, 0, W caught Gayle, 0, 0",
+      "Bravo: 1, 4, 2, 1, 0, 2",
+      "Badree: 0, 1, 1, 1, 4, 1",
+      "Brathwaite: 2, 1, 1, 0, 1, 1",
+      "Benn: 0, 1, 1, 6, 2, 0",
+      "Russell: 2, 1, 1, 4, 1, 1",
+      "Benn: 6, 6, 1, 1, 1, 1",
+      "Brathwaite: 1, W caught Bravo, 2, 1, 1, 1",
+      "Sammy: 1, 2, 4, 1, 4, 2",
+      "Bravo: 4, 1lb, 2, W caught Simmons, 0, W caught Ramdin",
+      "Brathwaite: wd, W caught Benn, 2, 0, 1, 0, 1",
+      "Russell: 1lb, 0, 0, 0, 1, 0",
+      "Bravo: 0, 6, 0, 1, 1, 6",
+      "Brathwaite: 1, 4, W caught Charles (crossed), 1, 1lb, 0",
+      "Bravo: 2, 2, W caught Badree, 1, 1, 1",
+      "Russell: 1lb, 0, 4, 2, 1, 2"
+    ],
+    [
+      "Willey: 0, 0, 0, 0, 0, 1",
+      "Root: W caught Stokes (crossed), 4, W caught Stokes (crossed), 0, 4, 1",
+      "Willey: 0, 1, W lbw, 1lb, 1, 0",
+      "Jordan: 1, 1, 1, 0, 1, 1",
+      "Plunkett: 0, 0, 0, 1, 1lb, 1",
+      "Jordan: 4, 4, 2, 4, wd, 0, 1",
+      "Plunkett: 0, 0, 1, 0, 1, 0",
+      "Rashid: 0, 0, 1, 1, 1, 1",
+      "Plunkett: 4, 0, 1, wd, 0, 1, 0",
+      "Rashid: 1, 0, 1, 1, 0, 1",
+      "Stokes: 4, 0, wd, 1, 1, 0, 1",
+      "Rashid: 1, 1, 0, 1, 1, 1",
+      "Stokes: 1, wd, 0, 4, 1, 1, 1",
+      "Rashid: 1, 1, 6, 1, 1, W caught Root",
+      "Plunkett: 4, 1, 0, 1, 6, 6",
+      "Willey: W caught Stokes, wd, 2, W caught Hales (crossed), 0, 2, wd, 1",
+      "Jordan: 0, 4, 1, 1, 0, 1",
+      "Willey: 2, 1lb, 2, 1, 1, 4",
+      "Jordan: 4, 1, 1, 1, 1, 0",
+      "Stokes: 6, 6, 6, 6"
+    ]
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "id": "wc-2007-final",
+  "competition": "worldcup",
+  "title": "T20 World Cup 2007 final",
+  "date": "2007-09-24",
+  "venue": "Wanderers Stadium, Johannesburg",
+  "tagline": "The first one ever, and it goes to the last over.",
+  "stars": [
+    "MS Dhoni",
+    "Gautam Gambhir",
+    "Misbah-ul-Haq"
+  ],
+  "toss": {
+    "wonBy": "IND",
+    "chose": "bat"
+  },
+  "teams": [
+    {
+      "code": "IND",
+      "name": "India",
+      "city": "India",
+      "colour": "sky",
+      "keeper": "MS Dhoni",
+      "lineup": [
+        "Gautam Gambhir",
+        "Yusuf Pathan",
+        "Robin Uthappa",
+        "Yuvraj Singh",
+        "MS Dhoni",
+        "Rohit Sharma",
+        "Irfan Pathan",
+        "Harbhajan Singh",
+        "Joginder Sharma",
+        "S Sreesanth",
+        "RP Singh"
+      ]
+    },
+    {
+      "code": "PAK",
+      "name": "Pakistan",
+      "city": "Pakistan",
+      "colour": "mint",
+      "keeper": "Kamran Akmal",
+      "lineup": [
+        "Mohammad Hafeez",
+        "Imran Nazir",
+        "Kamran Akmal",
+        "Younis Khan",
+        "Shoaib Malik",
+        "Misbah-ul-Haq",
+        "Shahid Afridi",
+        "Yasir Arafat",
+        "Sohail Tanvir",
+        "Umar Gul",
+        "Mohammad Asif"
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "runs": 157,
+      "wickets": 5,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 7.85
+    },
+    {
+      "runs": 152,
+      "wickets": 10,
+      "overs": "19.3",
+      "legalBalls": 117,
+      "runRate": 7.79
+    }
+  ],
+  "result": "India won by 5 runs",
+  "innings": [
+    [
+      "Asif: 1, 1, 1, 6, 3, wd, 0",
+      "Tanvir: 1, wd, 4, 0, 1, 0, 0",
+      "Asif: 0, 1, 4, W caught Malik (crossed), 0, 1",
+      "Tanvir: 1, 1, 1, 1, 1, wd, 1",
+      "Asif: 0, 4, 1, 1, 0, 0",
+      "Tanvir: 1, 0, 0, W caught Afridi, 0, 0",
+      "Afridi: 2, 0, 1, 1, 0, 1",
+      "Hafeez: 0, 4, 0, 1, 0, 0",
+      "Afridi: 1, 1, 4, 1, 0, 1",
+      "Hafeez: 0, 1, 4, 2, 0, 4",
+      "Afridi: 0, 1, 1lb, 4, 1, 6",
+      "Gul: wd, 1, 0, 0, 0, 4, 1",
+      "Hafeez: 1, 1, 4, 1, 0, 2",
+      "Gul: 4, 1, W caught Gul (crossed), 1, 0, 1",
+      "Afridi: 2, 0, 2, 0, 1, 0",
+      "Gul: nb, 0, W bowled, 1, 1, 0, 1",
+      "Arafat: 1, 2, 0, 1, 1, 1",
+      "Gul: 1, 1, 6, 1, 1, W caught Asif",
+      "Arafat: 4, 4, 2, 1, 0, 2",
+      "Tanvir: 2, 6, 1, 1, 2, 2"
+    ],
+    [
+      "RP Singh: 1, 0, 1, 0, W caught Uthappa, 2lb",
+      "Sreesanth: 4, 6, 6, 0, 4, 1",
+      "RP Singh: 1, 0, W bowled, 0, 1, 4",
+      "Sreesanth: 0, 0, 0, 0, 0, 0",
+      "RP Singh: 1, 1, 0, 4, 1nb, 4, 1",
+      "Sreesanth: 0, 4, wd, 4, W run out Uthappa (non-striker) (crossed), 0, 0",
+      "Joginder: 0, 0, 4, 1, 0, 0",
+      "Yusuf: 1, 1, 1, 1, 1, 0",
+      "Joginder: 1, 1, W caught Yusuf, 0, 0, 0",
+      "Irfan: 1, 1, 1, 0, 1, 1",
+      "Joginder: 0, 1, 2, wd, 0, 1, 1",
+      "Irfan: 0, 0, W caught Rohit, wd, W caught Sreesanth (crossed), 0, 1",
+      "Harbhajan: 2, 1, 1, 1, 4, 1",
+      "Irfan: 1, 0, 1, 0, 1, 1",
+      "Harbhajan: 2, 1, 1, 0, 1, 2",
+      "Irfan: 0, 0, 1, 4, 0, W bowled",
+      "Harbhajan: wd, 0, 6, 0, 0, 6, 6",
+      "Sreesanth: 6, wd, 1lb, 0, 1, 6, W bowled",
+      "RP Singh: 1, 1b, 0, 1lb, W bowled, 4",
+      "Joginder: wd, 0, 6, W caught Sreesanth"
+    ]
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "id": "ipl-2026-final",
+  "competition": "ipl",
+  "title": "IPL 2026 final",
+  "date": "2026-05-31",
+  "venue": "Narendra Modi Stadium, Ahmedabad",
+  "tagline": "The champions walk into the home of the challengers.",
+  "stars": [
+    "Virat Kohli",
+    "Shubman Gill",
+    "Rashid Khan"
+  ],
+  "toss": {
+    "wonBy": "RCB",
+    "chose": "field"
+  },
+  "teams": [
+    {
+      "code": "GT",
+      "name": "Gujarat Titans",
+      "city": "Gujarat",
+      "colour": "sky",
+      "keeper": "Jos Buttler",
+      "lineup": [
+        "Sai Sudharsan",
+        "Shubman Gill",
+        "Nishant Sindhu",
+        "Jos Buttler",
+        "Washington Sundar",
+        "Arshad Khan",
+        "Rahul Tewatia",
+        "Jason Holder",
+        "Rashid Khan",
+        "Kagiso Rabada",
+        "Prasidh Krishna",
+        "Mohammed Siraj"
+      ]
+    },
+    {
+      "code": "RCB",
+      "name": "Royal Challengers Bengaluru",
+      "city": "Bengaluru",
+      "colour": "coral",
+      "keeper": "Jitesh Sharma",
+      "lineup": [
+        "Venkatesh Iyer",
+        "Virat Kohli",
+        "Devdutt Padikkal",
+        "Rajat Patidar",
+        "Krunal Pandya",
+        "Tim David",
+        "Jitesh Sharma",
+        "Jacob Duffy",
+        "Romario Shepherd",
+        "Bhuvneshwar Kumar",
+        "Josh Hazlewood",
+        "Rasikh Salam"
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "runs": 155,
+      "wickets": 8,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 7.75
+    },
+    {
+      "runs": 161,
+      "wickets": 5,
+      "overs": "18.0",
+      "legalBalls": 108,
+      "runRate": 8.94
+    }
+  ],
+  "result": "Royal Challengers Bengaluru won by 5 wickets",
+  "innings": [
+    [
+      "Duffy: 0, 0, 4, 4, wd, wd, 1, wd, 1",
+      "Bhuvneshwar: 0, 0, 4, 0, 1, 0",
+      "Hazlewood: 4, W caught Patidar, 1, 0, 1, 0",
+      "Bhuvneshwar: 2, 0, 0, W caught Jitesh, 0, 4",
+      "Hazlewood: 0, 4, 4, 1, 0, 0",
+      "Rasikh: 0, 0, 1, 1, 4, 0",
+      "Krunal: 1, 1, 1, 1, 1, 0",
+      "Rasikh: 1, 1, 1, 2, 0, W caught Padikkal",
+      "Krunal: 0, 1, 1, 1, 0, 1",
+      "Duffy: 0, 1, 1, 1, 1, 0",
+      "Krunal: 0, 0, 1, 0, 1, 2",
+      "Duffy: 1, 1, 1, 1, 1, 1lb",
+      "Krunal: W stumped Jitesh, 1, 1, 6, 1, 1",
+      "Duffy: 4, 4, 1, 6, 1, 0",
+      "Hazlewood: W caught Rasikh, 1, 2, 1, 1, 1",
+      "Bhuvneshwar: 0, 2, 2, 1, 4, 1",
+      "Rasikh: W caught Patidar, 1, 1, 1, 2, 1",
+      "Hazlewood: 4, 1, 1, 4, wd, 1, 4",
+      "Bhuvneshwar: 4, 1, W caught Hazlewood, 1, 0, 2",
+      "Rasikh: 6, W caught Shepherd, 0, 1, 1, 2"
+    ],
+    [
+      "Siraj: 1, 1lb, 0, 0, 2, 1",
+      "Rabada: 4, 0, 6, 4, 0, 4",
+      "Siraj: 4, 0, 4, 1, 4, 0",
+      "Rabada: 4, 4, 6, 4, 1, 0",
+      "Siraj: 1, 6, W caught Rabada, 0, 0, 1",
+      "Rabada: W caught Arshad, 0, 0, 0, 1, 6",
+      "Siraj: 6, 0, 1, 1, 2, wd, 0",
+      "Holder: 1, 1, 0, 1, 0, 4",
+      "Rashid: 1, W caught Rabada, 1, 1, W lbw, 0",
+      "Holder: 4, 0, 1, 0, 4, 0",
+      "Rashid: 2, 1, 0, 2, 0, 4",
+      "Arshad: 0, 4, 1, 1, 0, 1",
+      "Rashid: 1, 0, 6, 1, 1, 1",
+      "Arshad: 1, 0, 1, 4, 0, W caught Buttler",
+      "Prasidh: 1, 0, 4, 0, 2, 0",
+      "Arshad: 0, 4, 1, 0, 1, 0",
+      "Rashid: 0, 1, 1, 0, 1, 0",
+      "Arshad: 1, 1, 0, 1, 4, 6"
+    ]
+  ]
+}

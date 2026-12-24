@@ -1,0 +1,122 @@
+{
+  "id": "ipl-2019-final",
+  "competition": "ipl",
+  "title": "IPL 2019 final",
+  "date": "2019-05-12",
+  "venue": "Rajiv Gandhi International Stadium, Hyderabad",
+  "tagline": "Two giants, and nine to get off the last over.",
+  "stars": [
+    "Jasprit Bumrah",
+    "MS Dhoni",
+    "Shane Watson"
+  ],
+  "toss": {
+    "wonBy": "MI",
+    "chose": "bat"
+  },
+  "teams": [
+    {
+      "code": "MI",
+      "name": "Mumbai Indians",
+      "city": "Mumbai",
+      "colour": "sky",
+      "keeper": "Quinton de Kock",
+      "lineup": [
+        "Quinton de Kock",
+        "Rohit Sharma",
+        "Suryakumar Yadav",
+        "Ishan Kishan",
+        "Krunal Pandya",
+        "Kieron Pollard",
+        "Hardik Pandya",
+        "Rahul Chahar",
+        "Mitchell McClenaghan",
+        "Jasprit Bumrah",
+        "Lasith Malinga"
+      ]
+    },
+    {
+      "code": "CSK",
+      "name": "Chennai Super Kings",
+      "city": "Chennai",
+      "colour": "gold",
+      "keeper": "MS Dhoni",
+      "lineup": [
+        "Faf du Plessis",
+        "Shane Watson",
+        "Suresh Raina",
+        "Ambati Rayudu",
+        "MS Dhoni",
+        "Dwayne Bravo",
+        "Ravindra Jadeja",
+        "Shardul Thakur",
+        "Deepak Chahar",
+        "Harbhajan Singh",
+        "Imran Tahir"
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "runs": 149,
+      "wickets": 8,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 7.45
+    },
+    {
+      "runs": 148,
+      "wickets": 7,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 7.4
+    }
+  ],
+  "result": "Mumbai Indians won by 1 run",
+  "innings": [
+    [
+      "D Chahar: 1, 1, 0, 0, 0, 0",
+      "Thakur: 2, 0, 0, 0, 6, 0",
+      "D Chahar: 6, wd, 0, 6, 0, 6, 1",
+      "Harbhajan: 1, 1, 1, 0, 0, 4",
+      "Thakur: 1, 1, 0, 6, W caught Dhoni, 0",
+      "D Chahar: 0, W caught Dhoni, 0, 0, 0, 0",
+      "Harbhajan: 1, 1, 1, 1, 0, 1",
+      "Bravo: 0, 1, 1, 1, 0, 0",
+      "Harbhajan: 1, wd, 0, 1, 1, 0, 1",
+      "Bravo: 4, wd, 1, 0, 1, 4, 1",
+      "Harbhajan: 0, 1, 4, 0, 1, 4",
+      "Tahir: 2, W bowled, 0, 2, 0, 1",
+      "Thakur: 2, 2, W caught Thakur (crossed), 1, 0, 0",
+      "Jadeja: 0, 0, 1, 1, 1, 1",
+      "Tahir: 6, 0, 1, W caught Raina (crossed), 0, 1",
+      "Jadeja: 1, 0, 1, 4, 1, 1",
+      "Tahir: 1, 1, 1, 0, 6, 1",
+      "Thakur: 1, 1, 6, 1, 6, 1",
+      "D Chahar: 4, W lbw, 0, W caught du Plessis, 0, 0",
+      "Bravo: 0, 0, 0, 1W run out (non-striker) (crossed), 4, 4"
+    ],
+    [
+      "McClenaghan: 0, 0, 4, 1, 0, 2",
+      "Krunal: 1, 0, 0, 4, 0, 0",
+      "Malinga: 1, 0, 0, 0, 1, 5",
+      "Krunal: 0, 4, 6, 4, 0, W stumped de Kock",
+      "Bumrah: 1, 0, 1, 1, 2, 0",
+      "Malinga: 0, 4, 0, 6, wd, 4, 0",
+      "McClenaghan: 1, 1, wd, 0, 1, 0, 0",
+      "R Chahar: 1, 0, 1, 0, 0, 1",
+      "McClenaghan: 1, 4, wd, 2, 2, 0, 0",
+      "R Chahar: 0, W lbw, 1, 1, 0, 0",
+      "Bumrah: 0, 1, W caught de Kock, 0, 0, 0",
+      "R Chahar: 1, 0, 0, 0, 1, 4",
+      "Hardik: 1, 0, wd, 0, 1W run out (non-striker) (crossed), 0, 0",
+      "R Chahar: 0, 1, 1, 1, 0, 0",
+      "McClenaghan: 0, 0, 0, 2, 0, 1",
+      "Malinga: 6, 1, 4, 4, 4, 1",
+      "Bumrah: 1, 1, 0, 0, 1b, 1",
+      "Krunal: 1, 6, 6, 6, 0, 1",
+      "Bumrah: 1, W caught de Kock, 2, 0, 2, 4b",
+      "Malinga: 1, 1, 2, 1W run out (crossed), 2, W lbw"
+    ]
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "id": "ipl-2016-final",
+  "competition": "ipl",
+  "title": "IPL 2016 final",
+  "date": "2016-05-29",
+  "venue": "M Chinnaswamy Stadium, Bengaluru",
+  "tagline": "Warner, Kohli, Gayle and de Villiers on the same evening.",
+  "stars": [
+    "Chris Gayle",
+    "David Warner",
+    "AB de Villiers"
+  ],
+  "toss": {
+    "wonBy": "SRH",
+    "chose": "bat"
+  },
+  "teams": [
+    {
+      "code": "SRH",
+      "name": "Sunrisers Hyderabad",
+      "city": "Hyderabad",
+      "colour": "orange",
+      "keeper": "Naman Ojha",
+      "lineup": [
+        "David Warner",
+        "Shikhar Dhawan",
+        "Moises Henriques",
+        "Yuvraj Singh",
+        "Deepak Hooda",
+        "Ben Cutting",
+        "Naman Ojha",
+        "Bipul Sharma",
+        "Bhuvneshwar Kumar",
+        "Barinder Sran",
+        "Mustafizur Rahman"
+      ]
+    },
+    {
+      "code": "RCB",
+      "name": "Royal Challengers Bangalore",
+      "city": "Bangalore",
+      "colour": "rose",
+      "keeper": "KL Rahul",
+      "lineup": [
+        "Chris Gayle",
+        "Virat Kohli",
+        "AB de Villiers",
+        "KL Rahul",
+        "Shane Watson",
+        "Sachin Baby",
+        "Stuart Binny",
+        "Chris Jordan",
+        "Iqbal Abdulla",
+        "Sreenath Aravind",
+        "Yuzvendra Chahal"
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "runs": 208,
+      "wickets": 7,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 10.4
+    },
+    {
+      "runs": 200,
+      "wickets": 7,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 10
+    }
+  ],
+  "result": "Sunrisers Hyderabad won by 8 runs",
+  "innings": [
+    [
+      "Aravind: 1, 1, 0, 1, 0, 4",
+      "Gayle: 1, 0, 1, 0, 2wd, 0, 1",
+      "Aravind: 0, 0, 0, 1, 4, 4",
+      "Gayle: 0, 1, 1, 0, 4, 0",
+      "Watson: 6, 1, 6, 1, 4, 1",
+      "Gayle: 1, wd, 4, 0, 0, 1, 6",
+      "Chahal: 1, 1, 2, W caught Jordan (crossed), 1, 1",
+      "Abdulla: 1, 0, 6, 1, 1, 1",
+      "Chahal: 1, 1, 4, 2, 4, 1b",
+      "Jordan: 4, 4, 0, 1, W caught Chahal (crossed), 0",
+      "Watson: 0, 1, 1, 0, 0, 4",
+      "Jordan: 1lb, 4, 6, 1, 0, 1",
+      "Chahal: 1, 0, 0, 1, 1, 1",
+      "Aravind: 1, 4, W caught Abdulla, 1, 1, 0",
+      "Chahal: 1, 1, 6, 4, 0, 1",
+      "Aravind: 4, 1, 0, 1, 1, W caught Kohli",
+      "Jordan: wd, W caught Watson, 4, 1, 1lb, 0, 2",
+      "Watson: wd, wd, W run out Watson (non-striker), 0, 6, 0, 4, 0",
+      "Jordan: 1, 1, 4, W caught Chahal (crossed), 5wd, 4, 1",
+      "Watson: 4, 6, 6, 1, 1, 6"
+    ],
+    [
+      "Bhuvneshwar: 0, 1lb, 0, 0, 4, 0",
+      "Sran: wd, 0, 2, 6, wd, 0, 2, 1",
+      "Bhuvneshwar: 0, 1lb, wd, 1, 4, 0, 1",
+      "Sran: 0, 6, 0, 0, 4, 6",
+      "Cutting: 0, 1, 6, 4, 1, 1",
+      "Mustafizur: 0, 0, 1, 0, 1, 2",
+      "Henriques: 6, 0, 1, 0, 2, 1",
+      "Cutting: 0, 1, wd, 6, 0, 1, 1",
+      "Henriques: 4, 1, 0, 6, 6, 4",
+      "Mustafizur: 4, 6, 1, 0, 1, 0",
+      "Cutting: 1, 1, W caught Bipul (crossed), 4, 2, 0",
+      "Bipul: 1, 4, 1, 1, 1, 1",
+      "Sran: 1, 6, 2, 2, W bowled, 1",
+      "Bipul: 4, 1, 1, 1, W caught Henriques (crossed), 1",
+      "Henriques: 1, 1, 1, 0, 6, 0",
+      "Cutting: 1, 1, W bowled, 0, 1, 1",
+      "Mustafizur: 0, 2, W caught Henriques (crossed), 1, 6, 1",
+      "Bhuvneshwar: 0, 1, 1, 0, 1lb, 4",
+      "Mustafizur: 1W run out Hooda (crossed), 2, 0, 1lb, 2, 6",
+      "Bhuvneshwar: 1, 2, W run out Ojha (non-striker) (crossed), 1lb, 1, 4"
+    ]
+  ]
+}

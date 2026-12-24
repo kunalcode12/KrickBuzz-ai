@@ -1,41 +1,23 @@
-import { promisify } from 'node:util';
-import { gzip } from 'node:zlib';
 import {
   nextOver,
   replay,
   scoreLine,
   type Ball,
-  type Fixture,
-  type FixtureTeam,
   type InningsSummary,
   type MatchSnapshot,
   type MatchState,
   type MatchSummary,
-  type TeamSummary,
 } from '@krikbuzz/shared';
+import { teamSummary } from '../classics';
 import { notFound } from '../lib/errors';
+import { encode, type EncodedJson } from '../lib/encoded-json';
 import { LruCache } from '../lib/lru';
-import { clubsFor } from '../simulator/schedule';
+import { classicFor } from '../simulator/schedule';
 import type { LiveMatch } from './live-match';
 import type { MatchStore, StoredFixture } from './match.store';
 
-const compress = promisify(gzip);
-
 const RECENT_RESULTS = 10;
 const UPCOMING = 3;
-
-export interface EncodedJson {
-  etag: string;
-  plain: Buffer;
-  gzipped: Buffer;
-}
-
-const teamSummary = ({ code, name, city, colour }: FixtureTeam): TeamSummary => ({
-  code,
-  name,
-  city,
-  colour,
-});
 
 const titleOf = (teams: { name: string }[]) => teams.map((t) => t.name).join(' v ');
 
@@ -53,6 +35,7 @@ function summaryOf(id: string, state: MatchState): MatchSummary {
     result: result?.text ?? null,
     lastSeq,
     startedAt: fixture.startedAt,
+    ...(fixture.classic && { classic: fixture.classic }),
   };
 }
 
@@ -62,6 +45,7 @@ function summaryOf(id: string, state: MatchState): MatchSummary {
  */
 export class MatchService {
   private live: { revision: number; body: Promise<EncodedJson> } | null = null;
+  private listed: { state: MatchState; body: Promise<EncodedJson> } | null = null;
   private results: { fixture: number; list: Promise<MatchSummary[]> } | null = null;
   private readonly archive = new LruCache<number, Promise<EncodedJson>>(20);
 
@@ -84,8 +68,20 @@ export class MatchService {
     return number;
   }
 
-  async list(): Promise<MatchSummary[]> {
-    const { id, state } = this.match;
+  /** Every visitor asks for this, so it is encoded once per ball, like the match itself. */
+  list(): Promise<EncodedJson> {
+    const { state } = this.match;
+    if (this.listed?.state !== state) {
+      const body = this.summaries(state).then((matches) => encode({ matches }));
+      this.listed = { state, body };
+      body.catch(() => {
+        this.listed = null;
+      });
+    }
+    return this.listed.body;
+  }
+
+  private async summaries(state: MatchState): Promise<MatchSummary[]> {
     const { number } = state.fixture;
     if (this.results?.fixture !== number) {
       const list = this.recentResults();
@@ -95,7 +91,7 @@ export class MatchService {
       });
     }
     const upcoming = Array.from({ length: UPCOMING }, (_, i) => this.upcoming(number + 1 + i));
-    return [summaryOf(id, state), ...upcoming, ...(await this.results.list)];
+    return [summaryOf(this.match.id, state), ...upcoming, ...(await this.results.list)];
   }
 
   private async recentResults(): Promise<MatchSummary[]> {
@@ -111,23 +107,24 @@ export class MatchService {
       result: outcome!.result,
       lastSeq: lastSeq!,
       startedAt: fixture.startedAt,
+      ...(fixture.classic && { classic: fixture.classic }),
     }));
   }
 
   private upcoming(number: number): MatchSummary {
-    const [home, away] = clubsFor(number);
-    const team = ({ code, name, city, colour }: typeof home) => ({ code, name, city, colour });
+    const { id, title, date, venue, teams } = classicFor(number);
     return {
       id: `${this.match.id}-${number}`,
       status: 'upcoming',
-      title: titleOf([home, away]),
-      venue: home.ground,
+      title: titleOf(teams),
+      venue,
       fixture: number,
-      teams: [team(home), team(away)],
+      teams: [teamSummary(teams[0]), teamSummary(teams[1])],
       scores: [null, null],
       result: null,
       lastSeq: 0,
       startedAt: null,
+      classic: { id, title, date, mode: 'again' },
     };
   }
 
@@ -146,18 +143,24 @@ export class MatchService {
   private liveSnapshot(): Promise<EncodedJson> {
     const { match } = this;
     if (this.live?.revision !== match.revision) {
-      const snapshot = this.build(match.id, match.state, match.balls, match.summaries);
-      const etag = `"${match.state.lastSeq}-${match.revision}"`;
-      this.live = { revision: match.revision, body: encode(snapshot, etag) };
+      const snapshot = this.build(match.id, match.state, match.balls, match.summaries, {
+        reactions: Object.fromEntries(match.reactions),
+        cheers: match.cheers,
+      });
+      this.live = { revision: match.revision, body: encode(snapshot) };
     }
     return this.live.body;
   }
 
   private async archivedSnapshot(id: string, number: number): Promise<EncodedJson> {
-    const { fixture, balls } = await this.loadArchived(number);
+    const { fixture, firstSeq, balls } = await this.loadArchived(number);
     const state = replay(fixture, balls);
-    const summaries = await this.store.summaries(this.match.id, number);
-    return encode(this.build(id, state, balls, summaries), `"archive-${number}"`);
+    const [summaries, reactions] = await Promise.all([
+      this.store.summaries(this.match.id, number),
+      this.store.reactions(this.match.id, firstSeq, state.lastSeq),
+    ]);
+    const crowd = { reactions: Object.fromEntries(reactions), cheers: [0, 0] as [number, number] };
+    return encode(this.build(id, state, balls, summaries, crowd));
   }
 
   private build(
@@ -165,6 +168,7 @@ export class MatchService {
     state: MatchState,
     balls: Ball[],
     summaries: InningsSummary[],
+    crowd: Pick<MatchSnapshot, 'reactions' | 'cheers'>,
   ): MatchSnapshot {
     return {
       match: summaryOf(id, state),
@@ -173,15 +177,16 @@ export class MatchService {
       summaries,
       nextOver: nextOver(state),
       viewers: this.isLive(id) ? this.viewers() : 0,
+      ...crowd,
     };
   }
 
-  private async loadArchived(number: number): Promise<{ fixture: Fixture; balls: Ball[] }> {
+  private async loadArchived(number: number) {
     const stored: StoredFixture | null = await this.store.fixture(this.match.id, number);
     if (!stored?.lastSeq) throw notFound('Match');
     const balls = await this.store.ballsBetween(this.match.id, stored.firstSeq, stored.lastSeq);
     if (balls.length === 0) throw notFound('Match');
-    return { fixture: stored.fixture, balls };
+    return { fixture: stored.fixture, firstSeq: stored.firstSeq, balls };
   }
 
   /** Every ball after `since`, by the same rules as a reconnecting WebSocket. */
@@ -196,9 +201,4 @@ export class MatchService {
       (await this.store.ballsBetween(id, after + 1, this.match.lastSeq))
     );
   }
-}
-
-async function encode(value: unknown, etag: string): Promise<EncodedJson> {
-  const plain = Buffer.from(JSON.stringify(value));
-  return { etag, plain, gzipped: await compress(plain, { level: 5 }) };
 }

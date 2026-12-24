@@ -7,10 +7,12 @@ import {
   runRate,
   scoreLine,
   type Ball,
+  type EmojiCounts,
   type Fixture,
   type InningsState,
   type InningsSummary,
   type MatchState,
+  type VoiceId,
 } from '@krikbuzz/shared';
 import { and, asc, between, desc, eq, gt, isNotNull, isNull, lt, lte, or, sql } from 'drizzle-orm';
 import type { Database, Transaction } from '../db/client';
@@ -86,6 +88,7 @@ const toBall = (row: BallRow): Ball => ({
   },
   commentary: row.commentary,
   commentaryBy: row.commentaryBy,
+  ...(row.voices && { voices: row.voices }),
   bowledAt: row.bowledAt.toISOString(),
 });
 
@@ -309,6 +312,42 @@ export class MatchStore {
       update ${balls} set commentary = line.text, commentary_by = 'ai'
       from (values ${sql.join(values, sql`, `)}) as line(seq, text)
       where ${balls.matchId} = ${matchId} and ${balls.seq} = line.seq`);
+  }
+
+  /** The same balls told by one of the characters. */
+  async saveVoice(
+    matchId: string,
+    voice: VoiceId,
+    lines: { seq: number; text: string }[],
+  ): Promise<void> {
+    const values = lines.map((l) => sql`(${l.seq}::int, ${l.text}::text)`);
+    await this.db.execute(sql`
+      update ${balls}
+      set voices = coalesce(voices, '{}'::jsonb) || jsonb_build_object(${voice}::text, line.text)
+      from (values ${sql.join(values, sql`, `)}) as line(seq, text)
+      where ${balls.matchId} = ${matchId} and ${balls.seq} = line.seq`);
+  }
+
+  async saveReactions(matchId: string, all: [seq: number, counts: EmojiCounts][]): Promise<void> {
+    const values = all.map(([seq, n]) => sql`(${seq}::int, ${JSON.stringify(n)}::jsonb)`);
+    await this.db.execute(sql`
+      update ${balls} set reactions = said.counts
+      from (values ${sql.join(values, sql`, `)}) as said(seq, counts)
+      where ${balls.matchId} = ${matchId} and ${balls.seq} = said.seq`);
+  }
+
+  async reactions(matchId: string, first: number, last: number): Promise<Map<number, EmojiCounts>> {
+    const rows = await this.db
+      .select({ seq: balls.seq, reactions: balls.reactions })
+      .from(balls)
+      .where(
+        and(
+          eq(balls.matchId, matchId),
+          between(balls.seq, first, last),
+          isNotNull(balls.reactions),
+        ),
+      );
+    return new Map(rows.map((row) => [row.seq, row.reactions!]));
   }
 
   /** Called once per match, so each run removes very little. */

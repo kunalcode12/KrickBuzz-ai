@@ -1,5 +1,6 @@
-import { formatOvers, surname } from './scoring';
-import type { BatterLine, Delivery, InningsState } from './types';
+import { surname } from './players';
+import { formatOvers } from './scoring';
+import { SUBSTITUTE, type BatterLine, type Delivery, type InningsState } from './types';
 
 /**
  * The instant line that goes out with every ball. It uses the ball's own data, so it is ready in
@@ -30,7 +31,12 @@ function wicketLine(d: Delivery, after: InningsState): string {
   const { length, line, shot, region } = d.detail;
   const out = surname(wicket.player);
   const goes = `${out} goes for ${scoreOf(after.batters.find((b) => b.name === wicket.player))}.`;
-  const fielder = wicket.fielder ? surname(wicket.fielder) : 'the fielder';
+  const fielder =
+    wicket.fielder === SUBSTITUTE
+      ? 'the substitute'
+      : wicket.fielder
+        ? surname(wicket.fielder)
+        : 'the fielder';
   switch (wicket.kind) {
     case 'bowled':
       return `out, bowled. ${length} ${line}, past the bat and into the stumps. ${goes}`;
@@ -38,6 +44,8 @@ function wicketLine(d: Delivery, after: InningsState): string {
       return `out, lbw. ${length} and hit in front of the stumps. ${goes}`;
     case 'stumped':
       return `out, stumped. Down the pitch, beaten, and ${fielder} takes the bails off. ${goes}`;
+    case 'hit wicket':
+      return `out, hit wicket. ${out} goes back and knocks the bails off with the bat. ${goes}`;
     case 'run out':
       return `run out. ${out} is short of the crease after a throw from ${fielder} at ${region}. ${goes}`;
     case 'caught':
@@ -83,6 +91,8 @@ function runsLine(d: Delivery, seed: number): string {
       return `three runs. ${ball}, ${shot} past ${region} and hauled in just short of the rope.`;
     case 4:
       return `four. ${ball}, ${shot} ${pick(['through', 'past', 'wide of'], seed)} ${region} and away.`;
+    case 5:
+      return `five runs. ${ball}, ${shot} to ${region}, and a wild throw lets them keep running.`;
     default:
       return `six. ${ball}, ${shot} ${pick(['over', 'high over', 'clean over'], seed)} ${region}.`;
   }
@@ -95,6 +105,13 @@ export function describeBall(d: Delivery, after: InningsState, seed = 0): string
   const line = after.batters.find((b) => b.name === d.batter);
   const body = d.extraType ? extraLine(d) : runsLine(d, seed);
   return intro + body + milestone(d, line);
+}
+
+/** What to add out loud when the over is done. Empty while it is still going on. */
+export function speakOver(after: InningsState): string {
+  const over = after.overs.at(-1);
+  if (!over?.complete) return '';
+  return `End of over ${over.over + 1}. ${after.batting.city}, ${after.runs} for ${after.wickets}.`;
 }
 
 /** A version short enough to say out loud before the next ball arrives. */
@@ -110,15 +127,12 @@ export function speakBall(d: Delivery, after: InningsState): string {
     );
   } else if (d.batRuns === 6) parts.push(`Six! ${batter}, over ${d.detail.region}.`);
   else if (d.batRuns === 4) parts.push(`Four! ${batter}, past ${d.detail.region}.`);
-  else parts.push(['No run.', 'One run.', 'Two runs.', 'Three runs.'][d.batRuns] ?? '');
-
-  const over = after.overs.at(-1);
-  if (over?.complete) {
-    parts.push(
-      `End of over ${over.over + 1}. ${after.batting.city}, ${after.runs} for ${after.wickets}.`,
-    );
+  else {
+    const said = ['No run.', 'One run.', 'Two runs.', 'Three runs.', '', 'Five runs.'];
+    parts.push(said[d.batRuns] ?? '');
   }
-  return parts.join(' ');
+  parts.push(speakOver(after));
+  return parts.filter(Boolean).join(' ');
 }
 
 export const overLabel = (d: Pick<Delivery, 'over' | 'ball'>) => `${d.over}.${d.ball}`;

@@ -82,6 +82,9 @@ export class MatchFeed {
       case 'summary':
         match.setSummary(message.summary);
         break;
+      case 'reactions':
+        match.addReactions(message);
+        break;
     }
     this.hub.broadcast(message);
     for (const listener of this.listeners) listener(message);

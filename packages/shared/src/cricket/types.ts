@@ -1,13 +1,31 @@
-export type TeamColour = 'coral' | 'violet' | 'sky' | 'mint' | 'rose' | 'lime' | 'teal' | 'orange';
+import type { VoiceId } from '../limits';
+
+export type TeamColour =
+  'coral' | 'violet' | 'sky' | 'mint' | 'rose' | 'lime' | 'teal' | 'orange' | 'gold';
 
 export interface FixtureTeam {
   code: string;
   name: string;
   city: string;
   colour: TeamColour;
-  /** Eleven names in batting order. Names are unique across all teams, so they double as ids. */
+  /**
+   * The eleven in batting order. Some leagues let a side change one player during a match, and then
+   * there are twelve. Names are unique across all teams, so they double as ids.
+   */
   lineup: string[];
   keeper: string;
+}
+
+/** `again` plays the match afresh, so anybody can win. `replay` repeats every ball as it was. */
+export type ClassicMode = 'again' | 'replay';
+
+/** The real match behind a fixture. */
+export interface ClassicRef {
+  id: string;
+  title: string;
+  /** The day it was really played, for example "2019-05-12". */
+  date: string;
+  mode: ClassicMode;
 }
 
 /**
@@ -22,15 +40,20 @@ export interface Fixture {
   toss: { wonBy: string; chose: 'bat' | 'field' };
   venue: string;
   startedAt: string;
+  classic?: ClassicRef;
 }
 
 export type InningsNumber = 1 | 2;
 export type ExtraType = 'wide' | 'noball' | 'bye' | 'legbye';
-export type WicketKind = 'bowled' | 'caught' | 'lbw' | 'stumped' | 'run out';
+export type WicketKind = 'bowled' | 'caught' | 'lbw' | 'stumped' | 'run out' | 'hit wicket';
+
+/** Somebody who only came on to field. The scorecard says "c sub b Bumrah". */
+export const SUBSTITUTE = 'sub';
 
 export interface Wicket {
   kind: WicketKind;
   player: string;
+  /** A name from the bowling side, or SUBSTITUTE. */
   fielder?: string;
 }
 
@@ -40,6 +63,8 @@ export interface BallDetail {
   line: string;
   shot: string;
   region: string;
+  /** The batters ended up at other ends than the runs say, usually because they crossed in time. */
+  crossed?: true;
 }
 
 /** What happened on the pitch, before it is saved and numbered. */
@@ -79,6 +104,8 @@ export interface Ball extends Delivery {
   score: ScoreLine;
   commentary: string;
   commentaryBy: 'auto' | 'ai';
+  /** The same ball told by one of the characters, when the AI has written it. */
+  voices?: Partial<Record<VoiceId, string>>;
   bowledAt: string;
 }
 

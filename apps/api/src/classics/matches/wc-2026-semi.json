@@ -1,0 +1,122 @@
+{
+  "id": "wc-2026-semi",
+  "competition": "worldcup",
+  "title": "T20 World Cup 2026 semi-final",
+  "date": "2026-03-05",
+  "venue": "Wankhede Stadium, Mumbai",
+  "tagline": "499 runs in one evening.",
+  "stars": [
+    "Sanju Samson",
+    "Jofra Archer",
+    "Suryakumar Yadav"
+  ],
+  "toss": {
+    "wonBy": "ENG",
+    "chose": "field"
+  },
+  "teams": [
+    {
+      "code": "IND",
+      "name": "India",
+      "city": "India",
+      "colour": "sky",
+      "keeper": "Sanju Samson",
+      "lineup": [
+        "Sanju Samson",
+        "Abhishek Sharma",
+        "Ishan Kishan",
+        "Shivam Dube",
+        "Suryakumar Yadav",
+        "Hardik Pandya",
+        "Tilak Varma",
+        "Axar Patel",
+        "Varun Chakravarthy",
+        "Arshdeep Singh",
+        "Jasprit Bumrah"
+      ]
+    },
+    {
+      "code": "ENG",
+      "name": "England",
+      "city": "England",
+      "colour": "coral",
+      "keeper": "Jos Buttler",
+      "lineup": [
+        "Phil Salt",
+        "Jos Buttler",
+        "Harry Brook",
+        "Jacob Bethell",
+        "Tom Banton",
+        "Will Jacks",
+        "Sam Curran",
+        "Jamie Overton",
+        "Jofra Archer",
+        "Liam Dawson",
+        "Adil Rashid"
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "runs": 253,
+      "wickets": 7,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 12.65
+    },
+    {
+      "runs": 246,
+      "wickets": 7,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 12.3
+    }
+  ],
+  "result": "India won by 7 runs",
+  "innings": [
+    [
+      "Archer: 0, 0, 4, 6, 1, 1",
+      "Jacks: 4, 0, 0, 0, 4, W caught Salt",
+      "Archer: 4, 0, 0, 6, 0, 4",
+      "Jacks: 1, 4, 1, 4, 1, 0",
+      "Overton: 1, 1, 4, 4, 0, 0",
+      "Curran: 0, 4, 4, 1, wd, 1, 1",
+      "Rashid: 4, 0, 1, 1, 0, 0",
+      "Dawson: wd, 2, 2, 1, 6, 1, 6",
+      "Curran: 1, 6, 1, 6, 4, wd, 1",
+      "Rashid: 1, 4, W caught Jacks, 1, 0, 1",
+      "Overton: 6, 1, 1, 1, 0, wd, 1",
+      "Rashid: 6, 0, 1, 1, 6, 1",
+      "Archer: 0, 0, 1, 6, wd, 6, 1",
+      "Jacks: W caught Salt, 2, 1, 1, 1, wd, 1",
+      "Curran: 2, 1, 1, 0, wd, 4, 1",
+      "Rashid: 6, 1, 6, W stumped Buttler, 0, 0",
+      "Overton: 1, 4, 1, 1, 4, 4",
+      "Curran: 6, 1lb, W run out Brook (non-striker), 1, 2, wd, 1",
+      "Archer: 6, 0, 6, 6, wd, W bowled, 1",
+      "Jacks: 1, 6, 0, 6, 1W run out Buttler (crossed), 2b"
+    ],
+    [
+      "Arshdeep: 4, 1, 4, 0, 4, 0",
+      "Hardik: W caught Axar, 1, 0, 0, 0, 1lb",
+      "Arshdeep: 0, 4, 0, 0, 2, 4",
+      "Hardik: 1, 1, 4, 0, 1, 6",
+      "Bumrah: W caught Axar, 0, 6, 0, 0, 1",
+      "Varun: 6, 6, 6, 1, W bowled, 4",
+      "Hardik: 0, 1, 1, wd, 6, 4, 2",
+      "Axar: 6, 6, W bowled, 0, 0, 4",
+      "Varun: 4, 4, 1, 0, 4, 1",
+      "Axar: 0, 1, wd, 1, 2lb, 0, 1",
+      "Bumrah: wd, 4, 1, 2, 0, 4, 0",
+      "Varun: 1, 4, 1, 1, 1, 6",
+      "Axar: 1, 6, 4, 1, 2, 1",
+      "Arshdeep: 4, 2, 0, 2, 1, wd, wd, wd, W caught Dube",
+      "Varun: 2, 4, wd, 1, 0, 4, 1",
+      "Bumrah: 1, 1, 4, 0, 1, 1",
+      "Arshdeep: wd, 0, 1, 2, 1, wd, 6, 4",
+      "Bumrah: 0, 1, 1, 2, 1, 1",
+      "Hardik: 6, 1, W caught Varma, 1, 1, 0",
+      "Dube: 1W run out Samson (crossed), 1, 1, 6, wd, 6, 6"
+    ]
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "id": "ipl-2008-final",
+  "competition": "ipl",
+  "title": "IPL 2008 final",
+  "date": "2008-06-01",
+  "venue": "DY Patil Stadium, Navi Mumbai",
+  "tagline": "The very first final, decided by the very last ball.",
+  "stars": [
+    "Shane Warne",
+    "MS Dhoni",
+    "Yusuf Pathan"
+  ],
+  "toss": {
+    "wonBy": "RR",
+    "chose": "field"
+  },
+  "teams": [
+    {
+      "code": "CSK",
+      "name": "Chennai Super Kings",
+      "city": "Chennai",
+      "colour": "gold",
+      "keeper": "MS Dhoni",
+      "lineup": [
+        "Parthiv Patel",
+        "Vidyut Sivaramakrishnan",
+        "Suresh Raina",
+        "Albie Morkel",
+        "MS Dhoni",
+        "Chamara Kapugedera",
+        "Subramaniam Badrinath",
+        "Manpreet Gony",
+        "Lakshmipathy Balaji",
+        "Muttiah Muralitharan",
+        "Makhaya Ntini"
+      ]
+    },
+    {
+      "code": "RR",
+      "name": "Rajasthan Royals",
+      "city": "Rajasthan",
+      "colour": "rose",
+      "keeper": "Kamran Akmal",
+      "lineup": [
+        "Niraj Patel",
+        "Swapnil Asnodkar",
+        "Kamran Akmal",
+        "Shane Watson",
+        "Yusuf Pathan",
+        "Mohammad Kaif",
+        "Ravindra Jadeja",
+        "Shane Warne",
+        "Sohail Tanvir",
+        "Siddharth Trivedi",
+        "Munaf Patel"
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "runs": 163,
+      "wickets": 5,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 8.15
+    },
+    {
+      "runs": 164,
+      "wickets": 7,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 8.2
+    }
+  ],
+  "result": "Rajasthan Royals won by 3 wickets",
+  "innings": [
+    [
+      "Tanvir: 0, wd, 0, 0, 0, 4, 1",
+      "Watson: 0, 1, 0, 1, 0, 4",
+      "Munaf: 0, 1, 1, 1, 1, 0",
+      "Watson: 1lb, 0, 4, 0, 2, 6",
+      "Munaf: 1, 1, 4, 0, 2, 2",
+      "Yusuf: 0, W caught Jadeja (crossed), 0, 1, 1, 1",
+      "Trivedi: 2, 4, 1, 1, 0, 1",
+      "Warne: 1, 1, 1lb, 1, 1, 1",
+      "Yusuf: 1, 0, 1, 1, 4, W caught Akmal",
+      "Warne: 2, 0, 0, 6, 2, 1",
+      "Yusuf: 1, 0, 0, 0, 0, 1",
+      "Warne: 0, 1, 1, 6, 0, wd, 1",
+      "Yusuf: 1, 1, 6, W caught Akmal, 1, 1",
+      "Trivedi: 2, 1, 1, 6, 0, 2",
+      "Warne: 0, 0, 6, 1, 0, 1",
+      "Tanvir: 0, 2, 2, 4, 1, 1",
+      "Watson: 1, W caught Jadeja (crossed), 1, 0, 0, 1",
+      "Tanvir: 1, 1, 1, 1, 1, 4",
+      "Watson: 0, wd, nb, 1, 1b, 2, 1, 2",
+      "Tanvir: W caught Asnodkar (crossed), 2, 6, 1, 4, 2"
+    ],
+    [
+      "Ntini: 0, 0, 0, 1, 1, 0",
+      "Gony: 0, 2, 4, 1, 1, 4",
+      "Ntini: 0, 0, 0, 1b, 4lb, 0",
+      "Gony: W bowled, 1, 2, 4, 1, 0",
+      "Ntini: 0, 4, 1, 0, 4, 0",
+      "Gony: 2, 1, 1, 0, 0, 1",
+      "Morkel: W caught Raina, 0, 1, W run out Ntini (crossed), 1, 1",
+      "Balaji: 0, 0, 1, 0, 2, 4",
+      "Morkel: 0, wd, 1lb, wd, 4, 1, 2, 0",
+      "Balaji: 1, 4, 0, 4, 1, 4",
+      "Muralitharan: 0, 0, 2, 0, 1, 2",
+      "Morkel: 1, 1, 2nb, 0, 1, 1, 0",
+      "Muralitharan: 1, 0, 1, 1, 6, 6",
+      "Gony: 3, 0, 0, 1, 0, 1",
+      "Muralitharan: W bowled, 1, 1, 2, 0, 1",
+      "Balaji: 1, 4, 0, 6, 2, 0",
+      "Muralitharan: 6, 0, 1, 6, 1, W caught Dhoni (crossed)",
+      "Morkel: W caught Kapugedera (crossed), 1nb, 1, 1, W run out Raina (non-striker) (crossed), wd, 1, 1lb",
+      "Ntini: 1, 1, 1, 2, 1, 4",
+      "Balaji: 1, 0, 1, 2wd, 1, 2, 1"
+    ]
+  ]
+}

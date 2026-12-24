@@ -1,0 +1,121 @@
+{
+  "id": "ipl-2020-final",
+  "competition": "ipl",
+  "title": "IPL 2020 final",
+  "date": "2020-11-10",
+  "venue": "Dubai International Cricket Stadium, Dubai",
+  "tagline": "A first final for Delhi, against a side that has won four.",
+  "stars": [
+    "Rohit Sharma",
+    "Rishabh Pant",
+    "Trent Boult"
+  ],
+  "toss": {
+    "wonBy": "DC",
+    "chose": "bat"
+  },
+  "teams": [
+    {
+      "code": "DC",
+      "name": "Delhi Capitals",
+      "city": "Delhi",
+      "colour": "coral",
+      "keeper": "Rishabh Pant",
+      "lineup": [
+        "Marcus Stoinis",
+        "Shikhar Dhawan",
+        "Ajinkya Rahane",
+        "Shreyas Iyer",
+        "Rishabh Pant",
+        "Shimron Hetmyer",
+        "Axar Patel",
+        "Kagiso Rabada",
+        "Praveen Dubey",
+        "Ravichandran Ashwin",
+        "Anrich Nortje"
+      ]
+    },
+    {
+      "code": "MI",
+      "name": "Mumbai Indians",
+      "city": "Mumbai",
+      "colour": "sky",
+      "keeper": "Quinton de Kock",
+      "lineup": [
+        "Rohit Sharma",
+        "Quinton de Kock",
+        "Suryakumar Yadav",
+        "Ishan Kishan",
+        "Kieron Pollard",
+        "Hardik Pandya",
+        "Krunal Pandya",
+        "Jayant Yadav",
+        "Nathan Coulter-Nile",
+        "Trent Boult",
+        "Jasprit Bumrah"
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "runs": 156,
+      "wickets": 7,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 7.8
+    },
+    {
+      "runs": 157,
+      "wickets": 5,
+      "overs": "18.4",
+      "legalBalls": 112,
+      "runRate": 8.41
+    }
+  ],
+  "result": "Mumbai Indians won by 5 wickets",
+  "innings": [
+    [
+      "Boult: W caught de Kock, 1, 0, 4, 0, 0",
+      "Bumrah: 1, 0, 4, 0, 1, 0",
+      "Boult: 4, 0, 1, W caught de Kock, 4, 0",
+      "Jayant: 1, 1, W bowled, 0, 2, 1",
+      "Boult: 1, 4, 0, 0, 4, 1",
+      "Coulter-Nile: 0, 0, 1, 1, 4, 0",
+      "Jayant: 0, 2, 2, 0, 1, 0",
+      "Krunal: 1, 0, 2, 0, 1, 1",
+      "Jayant: 1, 1, 1, 1, 2, 2",
+      "Krunal: 1, 6, 1, 1, 6, 1",
+      "Bumrah: 1, 1, 1, 0, 2, 1",
+      "Pollard: wd, 1, 4, 0, 0, 1, 6",
+      "Coulter-Nile: 1, 1, 1, 1, 0, 1",
+      "Krunal: wd, 1, 1, 1, 0, 1, 4",
+      "Coulter-Nile: 1, wd, 0, 4, 4, 0, W caught Hardik",
+      "Jayant: 1, 0, 0, 1, 1, 4",
+      "Bumrah: 4, 0, 0, 2, 4, 1",
+      "Boult: 1, W caught Coulter-Nile, 0, 4, 0, 1",
+      "Bumrah: 1, 1, 1, 1lb, 2, 0",
+      "Coulter-Nile: 1, W caught sub (crossed), 0, 0, 6, 1W run out (non-striker)"
+    ],
+    [
+      "Ashwin: 0, 0, 6, 1, 0, 1",
+      "Rabada: 0, 4, 4lb, 0, 6, 4",
+      "Ashwin: 1, 1, 0, 1, 0, 4",
+      "Nortje: 2, 0, 0, 4, 0, 6",
+      "Stoinis: W caught Pant, 4, 6, 0, 1, 2",
+      "Axar: 0, 0, 0, 1, 1, 1",
+      "Dubey: 1, 0, 1, 1, 0, 1",
+      "Axar: 0, 1, 0, 0, 1, 0",
+      "Dubey: 0, 1, 6, 0, 6, 1",
+      "Axar: 0, 4, 1, 0, 1, 1",
+      "Ashwin: 1, 0, 1, 0, W run out (non-striker) (crossed), 1",
+      "Rabada: 1, 1, 1, 0, 4, 4",
+      "Ashwin: 1, 1, 1, 4, 1, 2",
+      "Axar: 1, 1, 1, 0, 1, 0",
+      "Stoinis: 1, 0, 1, 6, 1, 1",
+      "Dubey: 1, 4, 4, 1, 0, 1",
+      "Nortje: 0, W caught sub (crossed), 1, 4, 4, 1",
+      "Rabada: W bowled, 1, 4, 1, 0, 1",
+      "Nortje: 1, 1, W caught Rahane, 1"
+    ]
+  ]
+}

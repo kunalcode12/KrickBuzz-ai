@@ -3,8 +3,11 @@ import {
   replay,
   startMatch,
   type Ball,
+  type Emoji,
+  type EmojiCounts,
   type Fixture,
   type InningsSummary,
+  type LiveMessage,
   type MatchState,
 } from '@krikbuzz/shared';
 
@@ -18,15 +21,37 @@ export interface ReplayPlan {
   resync: string | null;
 }
 
+interface History {
+  previous: Ball[];
+  current: Ball[];
+  lastSeq: number;
+  summaries?: InningsSummary[];
+  reactions?: Map<number, EmojiCounts>;
+}
+
+type CommentaryLine = Extract<LiveMessage, { type: 'commentary' }>['lines'][number];
+type Reactions = Extract<LiveMessage, { type: 'reactions' }>;
+
+function add(counts: EmojiCounts, added: EmojiCounts): EmojiCounts {
+  const sum = { ...counts };
+  for (const [emoji, n] of Object.entries(added) as [Emoji, number][]) {
+    sum[emoji] = (sum[emoji] ?? 0) + n;
+  }
+  return sum;
+}
+
 /**
- * The live match held in memory: the full scorecard, plus every ball of this fixture and the one
+ * A live match held in memory: the full scorecard, plus every ball of this fixture and the one
  * before it. Reads are served from here, so the database only sees one write per ball however many
  * fans are watching.
  */
 export class LiveMatch {
   state: MatchState;
-  summaries: InningsSummary[] = [];
-  /** Changes whenever anything a fan can see changes. */
+  summaries: InningsSummary[];
+  /** What fans threw at the balls of this fixture. */
+  readonly reactions: Map<number, EmojiCounts>;
+  cheers: [number, number] = [0, 0];
+  /** Changes whenever the match changes. Reactions wait for the next ball to be seen by newcomers. */
   revision = 0;
 
   /** Always contiguous, oldest first. */
@@ -36,11 +61,13 @@ export class LiveMatch {
   constructor(
     readonly id: string,
     fixture: Fixture,
-    history: { previous: Ball[]; current: Ball[]; lastSeq: number },
+    history: History,
   ) {
     this.log = [...history.previous, ...history.current];
     this.state = replay(fixture, history.current, history.lastSeq);
     this.fixtureStartsAt = history.current[0]?.seq ?? history.lastSeq + 1;
+    this.summaries = history.summaries ?? [];
+    this.reactions = history.reactions ?? new Map<number, EmojiCounts>();
   }
 
   get lastSeq(): number {
@@ -52,12 +79,20 @@ export class LiveMatch {
     return this.ballsAfter(this.fixtureStartsAt - 1) ?? [];
   }
 
+  /** A ball of the current fixture. */
+  ball(seq: number): Ball | undefined {
+    if (seq < this.fixtureStartsAt || seq > this.lastSeq) return undefined;
+    return this.log[seq - (this.log[0]?.seq ?? 0)];
+  }
+
   startFixture(fixture: Fixture): void {
     const finished = this.fixtureStartsAt;
     this.log = this.log.filter((ball) => ball.seq >= finished);
     this.fixtureStartsAt = this.lastSeq + 1;
     this.state = startMatch(fixture, this.lastSeq);
     this.summaries = [];
+    this.reactions.clear();
+    this.cheers = [0, 0];
     this.revision++;
   }
 
@@ -67,11 +102,14 @@ export class LiveMatch {
     this.revision++;
   }
 
-  setCommentary(lines: { seq: number; text: string }[]): void {
-    for (const { seq, text } of lines) {
+  setCommentary(lines: CommentaryLine[]): void {
+    for (const { seq, text, voice } of lines) {
       const index = seq - (this.log[0]?.seq ?? 0);
       const ball = this.log[index];
-      if (ball) this.log[index] = { ...ball, commentary: text, commentaryBy: 'ai' };
+      if (!ball) continue;
+      this.log[index] = voice
+        ? { ...ball, voices: { ...ball.voices, [voice]: text } }
+        : { ...ball, commentary: text, commentaryBy: 'ai' };
     }
     this.revision++;
   }
@@ -82,6 +120,13 @@ export class LiveMatch {
       (a, b) => a.innings - b.innings,
     );
     this.revision++;
+  }
+
+  addReactions({ balls, cheers }: Reactions): void {
+    for (const { seq, added } of balls) {
+      if (this.ball(seq)) this.reactions.set(seq, add(this.reactions.get(seq) ?? {}, added));
+    }
+    this.cheers = [this.cheers[0] + cheers[0], this.cheers[1] + cheers[1]];
   }
 
   /** Balls after `seq`, or null when the oldest of them is no longer in memory. */

@@ -1,10 +1,17 @@
 import { STATUS_CODES, type IncomingMessage, type Server } from 'node:http';
 import type { Duplex } from 'node:stream';
-import type { Ball, LiveMessage } from '@krikbuzz/shared';
-import { WebSocketServer, type WebSocket } from 'ws';
+import {
+  VOICES,
+  type Ball,
+  type FanMessage,
+  type LiveMessage,
+  type VoiceId,
+} from '@krikbuzz/shared';
+import { WebSocketServer, type RawData, type WebSocket } from 'ws';
 import type { Logger } from '../lib/logger';
 import type { LiveMatch } from '../matches/live-match';
 import type { MatchStore } from '../matches/match.store';
+import { readFanMessage } from './fan-message';
 
 const MAX_CONNECTIONS = 3000;
 const HEARTBEAT_MS = 30_000;
@@ -12,6 +19,9 @@ const VIEWERS_MS = 3_000;
 const REPLAY_PAGE = 500;
 /** A client this far behind on reading is cut off. It reconnects and replays what it missed. */
 const MAX_BUFFERED_BYTES = 1_000_000;
+/** A fan may send this many messages at once, and gets this many more every second. */
+const BURST = 12;
+const PER_SECOND = 5;
 
 const CLOSE_RESTARTING = 1012;
 const CLOSE_TRY_AGAIN = 1013;
@@ -22,6 +32,8 @@ interface Session {
   /** False while missed balls are still being sent. */
   live: boolean;
   answeredPing: boolean;
+  voice: VoiceId;
+  allowance: { left: number; at: number };
 }
 
 interface HubOptions {
@@ -31,12 +43,24 @@ interface HubOptions {
   /** Fans on other servers, so everyone sees the same number. */
   peerViewers: () => number;
   onViewers: (localCount: number) => void;
+  onFanMessage: (message: Exclude<FanMessage, { type: 'voice' }>) => void;
 }
 
 /** `since` is optional. Anything that is not a whole number counts as missing. */
 function parseSince(value: string | null): number | null {
   if (value === null || !/^-?\d+$/.test(value.trim())) return null;
   return Math.max(0, Number(value));
+}
+
+const parseVoice = (value: string | null): VoiceId => VOICES.find((id) => id === value) ?? 'desk';
+
+/** Keeps one busy finger, or one script, from flooding everybody else. */
+function mayAct({ allowance }: Session, now = performance.now()): boolean {
+  allowance.left = Math.min(BURST, allowance.left + ((now - allowance.at) / 1000) * PER_SECOND);
+  allowance.at = now;
+  if (allowance.left < 1) return false;
+  allowance.left--;
+  return true;
 }
 
 export class Hub {
@@ -66,6 +90,15 @@ export class Hub {
     return this.sessions.size + this.options.peerViewers();
   }
 
+  /** The character most fans here are listening to, or null when everybody prefers the desk. */
+  get favouriteVoice(): VoiceId | null {
+    const votes = new Map<VoiceId, number>();
+    for (const { voice } of this.sessions) {
+      if (voice !== 'desk') votes.set(voice, (votes.get(voice) ?? 0) + 1);
+    }
+    return [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  }
+
   attach(server: Server): void {
     server.on('upgrade', (request, socket, head) => this.upgrade(request, socket, head));
   }
@@ -82,18 +115,27 @@ export class Hub {
     if (this.sessions.size >= MAX_CONNECTIONS) return reject(503);
 
     const since = parseSince(url.searchParams.get('since'));
-    this.sockets.handleUpgrade(request, socket, head, (ws) => this.open(ws, since));
+    const voice = parseVoice(url.searchParams.get('voice'));
+    this.sockets.handleUpgrade(request, socket, head, (ws) => this.open(ws, since, voice));
   }
 
-  private open(socket: WebSocket, since: number | null): void {
+  private open(socket: WebSocket, since: number | null, voice: VoiceId): void {
     const { match, log } = this.options;
-    const session: Session = { socket, lastSeq: match.lastSeq, live: false, answeredPing: true };
+    const session: Session = {
+      socket,
+      lastSeq: match.lastSeq,
+      live: false,
+      answeredPing: true,
+      voice,
+      allowance: { left: BURST, at: performance.now() },
+    };
     this.sessions.add(session);
     socket.on('close', () => this.sessions.delete(session));
     socket.on('error', () => socket.terminate());
     socket.on('pong', () => {
       session.answeredPing = true;
     });
+    socket.on('message', (data) => this.receive(session, data));
 
     this.send(session, {
       type: 'hello',
@@ -109,6 +151,13 @@ export class Hub {
       log.warn({ err: error }, 'Replay failed');
       socket.close(CLOSE_TRY_AGAIN, 'Try again');
     });
+  }
+
+  private receive(session: Session, data: RawData): void {
+    if (!mayAct(session)) return;
+    const message = readFanMessage(data);
+    if (message?.type === 'voice') session.voice = message.voice;
+    else if (message) this.options.onFanMessage(message);
   }
 
   /**

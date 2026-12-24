@@ -1,16 +1,24 @@
 import type {
   BallDetail,
   Bucket,
+  ChatAttachment,
+  Emoji,
+  EmojiCounts,
   ExtraType,
   Fixture,
   InningsNumber,
   PredictionStatus,
   Role,
   ScoreLine,
+  Verdict,
+  VoiceId,
   Wicket,
 } from '@krikbuzz/shared';
 import {
+  type AnyPgColumn,
+  bigint,
   bigserial,
+  customType,
   index,
   integer,
   jsonb,
@@ -30,13 +38,27 @@ import {
 
 const createdAt = timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 
+const bytea = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
+
 export const users = pgTable('users', {
   id: uuid('id').primaryKey().defaultRandom(),
   email: text('email').notNull().unique(),
   name: text('name').notNull(),
   passwordHash: text('password_hash').notNull(),
   role: text('role').$type<Role>().notNull().default('fan'),
+  /** "avatar:lion" for a drawn picture, or "photo:3f2a91c0" for version 3f2a91c0 of an upload. */
+  picture: text('picture'),
   createdAt,
+}).enableRLS();
+
+/** Kept apart from the users, so that reading a name never drags a photo along. */
+export const userPhotos = pgTable('user_photos', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  version: text('version').notNull(),
+  type: text('type').notNull(),
+  bytes: bytea('bytes').notNull(),
 }).enableRLS();
 
 /**
@@ -99,6 +121,8 @@ export const balls = pgTable(
     totalLegalBalls: smallint('total_legal_balls').notNull(),
     commentary: text('commentary').notNull(),
     commentaryBy: text('commentary_by').$type<'auto' | 'ai'>().notNull().default('auto'),
+    voices: jsonb('voices').$type<Partial<Record<VoiceId, string>>>(),
+    reactions: jsonb('reactions').$type<EmojiCounts>(),
     bowledAt: timestamp('bowled_at', { withTimezone: true }).notNull(),
   },
   (t) => [primaryKey({ columns: [t.matchId, t.seq] })],
@@ -146,15 +170,34 @@ export const chatMessages = pgTable(
   {
     id: bigserial('id', { mode: 'number' }).primaryKey(),
     matchId: text('match_id').notNull(),
-    userId: uuid('user_id')
-      .notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
+    /** Null for the AI. */
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     text: text('text').notNull(),
     at: text('at').notNull(),
+    replyTo: bigint('reply_to', { mode: 'number' }).references((): AnyPgColumn => chatMessages.id, {
+      onDelete: 'set null',
+    }),
+    attachment: jsonb('attachment').$type<ChatAttachment>(),
+    verdict: text('verdict').$type<Verdict>(),
     createdAt,
   },
   (t) => [index('chat_by_match').on(t.matchId, t.id.desc())],
+).enableRLS();
+
+/** One reaction per fan and message. A new one takes the place of the old one. */
+export const chatReactions = pgTable(
+  'chat_reactions',
+  {
+    messageId: bigint('message_id', { mode: 'number' })
+      .notNull()
+      .references(() => chatMessages.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    emoji: text('emoji').$type<Emoji>().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.messageId, t.userId] })],
 ).enableRLS();
 
 /** Past questions and answers, so a follow-up like "and his strike rate?" makes sense. */

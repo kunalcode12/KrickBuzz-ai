@@ -1,0 +1,121 @@
+{
+  "id": "wc-2026-final",
+  "competition": "worldcup",
+  "title": "T20 World Cup 2026 final",
+  "date": "2026-03-08",
+  "venue": "Narendra Modi Stadium, Ahmedabad",
+  "tagline": "The holders at home, with one hand on the trophy.",
+  "stars": [
+    "Sanju Samson",
+    "Jasprit Bumrah",
+    "Rachin Ravindra"
+  ],
+  "toss": {
+    "wonBy": "NZ",
+    "chose": "field"
+  },
+  "teams": [
+    {
+      "code": "IND",
+      "name": "India",
+      "city": "India",
+      "colour": "sky",
+      "keeper": "Sanju Samson",
+      "lineup": [
+        "Sanju Samson",
+        "Abhishek Sharma",
+        "Ishan Kishan",
+        "Hardik Pandya",
+        "Suryakumar Yadav",
+        "Tilak Varma",
+        "Shivam Dube",
+        "Axar Patel",
+        "Arshdeep Singh",
+        "Varun Chakravarthy",
+        "Jasprit Bumrah"
+      ]
+    },
+    {
+      "code": "NZ",
+      "name": "New Zealand",
+      "city": "New Zealand",
+      "colour": "lime",
+      "keeper": "Tim Seifert",
+      "lineup": [
+        "Tim Seifert",
+        "Finn Allen",
+        "Rachin Ravindra",
+        "Glenn Phillips",
+        "Mark Chapman",
+        "Daryl Mitchell",
+        "Mitchell Santner",
+        "James Neesham",
+        "Matt Henry",
+        "Lockie Ferguson",
+        "Jacob Duffy"
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "runs": 255,
+      "wickets": 5,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 12.75
+    },
+    {
+      "runs": 159,
+      "wickets": 10,
+      "overs": "19.0",
+      "legalBalls": 114,
+      "runRate": 8.37
+    }
+  ],
+  "result": "India won by 96 runs",
+  "innings": [
+    [
+      "Henry: 0, 0, 0, 0, 6, 1",
+      "Phillips: 1, 0, 0, 1, 1, 2",
+      "Duffy: 1, wd, 4, 4, 1, 0, 4",
+      "Ferguson: 4, 6, 1, wd, 6, wd, wd, 0, 4",
+      "Henry: wd, wd, 1, wd, 1, wd, 6, 1, 2, 6",
+      "Duffy: 4, 6, 4, 2, 4, 0",
+      "Santner: 0, 0, 0, 4, 1, 1",
+      "Ravindra: W caught Seifert, 2, 2, 0, 4, 4",
+      "Santner: 1, 1, 1, 1, 0, 1",
+      "Neesham: 2, 4, 1, 4, 1, 0",
+      "Santner: 1, 1, 6, 1, 0, 1",
+      "Ferguson: 6, 6, 1, 6, 1, 4",
+      "Henry: 0, 6, 1, 1, 1, 1",
+      "Ravindra: 0, 1, 1, 6, 6, 6",
+      "Santner: 0, 6, 0, 1, 1, 4",
+      "Neesham: W caught sub, 0, 0, 1, W caught Chapman, W caught Ravindra",
+      "Duffy: 1, 1, 1, 2, 1, 1",
+      "Neesham: 0, 1, 1, 2, 4, 1",
+      "Henry: 6, W caught Santner, 1, 1, 1, 2",
+      "Neesham: 4, 6, 6, 4, 0, 4"
+    ],
+    [
+      "Arshdeep: 0, 0, 1lb, 0, 2, 1",
+      "Hardik: 1, 6, 6, 0, 4, 4",
+      "Axar: 1, 1, 4, W caught Varma, 1, 0",
+      "Bumrah: W caught Kishan, 1, 2, 0, 1, 0",
+      "Axar: 6, 1, 4, 0, W bowled, 0",
+      "Bumrah: 1, 0, 1, 0, 2, 1",
+      "Varun: 1, 0, 1, 6, 2, 6",
+      "Hardik: 1, 1, 0, W bowled, 1, 1",
+      "Varun: W caught Kishan, 0, 4b, 0, 4, 3",
+      "Hardik: 0, 2, 1, 1, 0, 1",
+      "Arshdeep: 1, 6, 6, wd, 0, 0, 1",
+      "Varun: 1, 1, 1, 6, 6, 1",
+      "Axar: 0, 4, 1, 0, W caught Kishan, 4",
+      "Hardik: 0, 1, wd, 1, 1, 1, 1",
+      "Arshdeep: 0, 0, 1, wd, wd, 0, 2, 0",
+      "Bumrah: wd, 0, 1, W bowled, W bowled, 1, 1",
+      "Arshdeep: 0, wd, 1, 0, 1, 4, wd, 1",
+      "Bumrah: 0, 0, W bowled, 1, 1, 0",
+      "Abhishek: 1, 1, 1, 1, 1, W caught Varma"
+    ]
+  ]
+}

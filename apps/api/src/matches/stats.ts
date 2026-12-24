@@ -27,10 +27,12 @@ export const economy = (bowler: BowlerLine) => runRate(bowler.runs, bowler.legal
 
 const SHORTHAND: [scorecard: RegExp, words: string][] = [
   [/^c & b (.+)$/, 'caught and bowled by $1'],
+  [/^c sub b (.+)$/, 'caught by a substitute off the bowling of $1'],
   [/^c (.+) b (.+)$/, 'caught by $1 off the bowling of $2'],
   [/^st (.+) b (.+)$/, 'stumped by $1 off the bowling of $2'],
   [/^lbw b (.+)$/, 'lbw to $1'],
   [/^b (.+)$/, 'bowled by $1'],
+  [/^hit wicket b (.+)$/, 'hit wicket off the bowling of $1'],
   [/^run out \((.+)\)$/, 'run out by $1'],
 ];
 

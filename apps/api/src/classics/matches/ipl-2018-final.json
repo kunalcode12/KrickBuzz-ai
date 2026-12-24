@@ -1,0 +1,121 @@
+{
+  "id": "ipl-2018-final",
+  "competition": "ipl",
+  "title": "IPL 2018 final",
+  "date": "2018-05-27",
+  "venue": "Wankhede Stadium, Mumbai",
+  "tagline": "Chennai are back after two years away.",
+  "stars": [
+    "Shane Watson",
+    "Kane Williamson",
+    "MS Dhoni"
+  ],
+  "toss": {
+    "wonBy": "CSK",
+    "chose": "field"
+  },
+  "teams": [
+    {
+      "code": "SRH",
+      "name": "Sunrisers Hyderabad",
+      "city": "Hyderabad",
+      "colour": "coral",
+      "keeper": "Shreevats Goswami",
+      "lineup": [
+        "Shreevats Goswami",
+        "Shikhar Dhawan",
+        "Kane Williamson",
+        "Shakib Al Hasan",
+        "Yusuf Pathan",
+        "Deepak Hooda",
+        "Carlos Brathwaite",
+        "Rashid Khan",
+        "Bhuvneshwar Kumar",
+        "Siddarth Kaul",
+        "Sandeep Sharma"
+      ]
+    },
+    {
+      "code": "CSK",
+      "name": "Chennai Super Kings",
+      "city": "Chennai",
+      "colour": "gold",
+      "keeper": "MS Dhoni",
+      "lineup": [
+        "Shane Watson",
+        "Faf du Plessis",
+        "Suresh Raina",
+        "Ambati Rayudu",
+        "MS Dhoni",
+        "Dwayne Bravo",
+        "Ravindra Jadeja",
+        "Deepak Chahar",
+        "Karn Sharma",
+        "Shardul Thakur",
+        "Lungi Ngidi"
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "runs": 178,
+      "wickets": 6,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 8.9
+    },
+    {
+      "runs": 181,
+      "wickets": 2,
+      "overs": "18.3",
+      "legalBalls": 111,
+      "runRate": 9.78
+    }
+  ],
+  "result": "Chennai Super Kings won by 8 wickets",
+  "innings": [
+    [
+      "D Chahar: 1nb, 1, 1, 0, 1, 1, 0",
+      "Ngidi: 1, 4, 0, 1, 1W run out (crossed), 1",
+      "D Chahar: 0, 1, 0, 1, 1, 0",
+      "Ngidi: 0, 0, 0, 0, 0, 0",
+      "D Chahar: 1, 6, 0, 4, wd, 0, 1",
+      "Thakur: wd, 1, 0, 6, 2, 1, 1",
+      "Karn: 1, 1, 1, wd, 0, 4, 1",
+      "Bravo: 0, 0, 0, 1, 4, 6",
+      "Jadeja: 1, 1, W bowled, 4, 1, 1",
+      "D Chahar: 0, 1, 0, 1, 0, 1",
+      "Jadeja: 1, 1, 4, 1lb, 6, 4",
+      "Bravo: 0, 4, 4, 1, 1, 1",
+      "Karn: W stumped Dhoni, 0, 4, 2, 0, 1",
+      "Thakur: 1, 1, 4, 1, 1, 1",
+      "Karn: 0, 6, 1, 0, 2, 0",
+      "Bravo: 4, 1, 1, 1, W caught Raina, 1",
+      "Ngidi: 1, 1, 1, 6, 1, W caught sub",
+      "Bravo: wd, 1, wd, 6, 1, 1, 1, 4",
+      "Ngidi: 0, 1, 1, 0, 0, 6",
+      "Thakur: 2, wd, 0, 1, 0, 6, W caught Rayudu"
+    ],
+    [
+      "Bhuvneshwar: 0, 0, 0, 0, 0, 0",
+      "Sandeep: 0, 4, 0, 1, 0, 0",
+      "Bhuvneshwar: 0, 0, 0, 0, 5, 0",
+      "Sandeep: 1lb, 0, 4, 0, 1, W caught Sandeep (crossed)",
+      "Bhuvneshwar: 1, 1, 0, 0, 1, 1",
+      "Sandeep: wd, 1, 1, 6, 4, 1, 1",
+      "Kaul: 1, 6, 1, 4, 0, 4",
+      "Rashid: 0, 1, 1, 1lb, 1, 1",
+      "Kaul: 1, 1, 6, 2, 4, 2",
+      "Rashid: 1, 1, 0, 1, 1, 4",
+      "Shakib: 6, 1, 0, 1, 1, 6",
+      "Brathwaite: 1, 1, 1, 1, 4, 1",
+      "Sandeep: 0, 4, 6, 6, 6, wd, 4",
+      "Brathwaite: 1, 1, W caught Goswami, 1, 4, wd, 6",
+      "Rashid: 0, 0, 0, 0, 0, 1lb",
+      "Bhuvneshwar: 0, 0, 6, 0, 1, 1",
+      "Rashid: 1, 1, 1, 1, 4, 4",
+      "Kaul: 1, 1, 1, 4, 4, 0",
+      "Brathwaite: 0, 0, 4"
+    ]
+  ]
+}

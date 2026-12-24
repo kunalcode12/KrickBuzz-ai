@@ -1,5 +1,4 @@
-import type { BallDetail } from '@krikbuzz/shared';
-import type { BowlingStyle } from './teams';
+import type { BallDetail, BowlingStyle, Wicket } from '@krikbuzz/shared';
 import { choose, type Rng } from './rng';
 
 interface Shot {
@@ -132,4 +131,43 @@ export function playDot(rng: Rng, style: BowlingStyle): BallDetail {
   if (rng() < 0.45) return playShot(rng, 'ground', style);
   if (style === 'pace' && rng() < 0.12) return BOUNCER;
   return choose(rng, NO_CONTACT);
+}
+
+/** How a wicket looked. Who took it decides what the ball and the shot must have been. */
+export function wicketDetail(
+  rng: Rng,
+  { kind, fielder }: Pick<Wicket, 'kind' | 'fielder'>,
+  { bowler, keeper, style }: { bowler: string; keeper: string; style: BowlingStyle },
+): BallDetail {
+  const missed = (lengths: string[], line = 'on the stumps'): BallDetail => ({
+    length: choose(rng, lengths),
+    line,
+    shot: 'missed',
+    region: 'the stumps',
+  });
+  switch (kind) {
+    case 'bowled':
+      return missed(['Yorker', 'Full', 'Good length']);
+    case 'lbw':
+      return missed(['Full', 'Good length']);
+    case 'stumped':
+      return missed(['Good length'], 'outside off');
+    case 'hit wicket':
+      return missed(['Short of a length']);
+    case 'run out':
+      return playShot(rng, 'ground', style);
+    case 'caught':
+      if (fielder === bowler) {
+        return { length: 'Full', line: 'on the stumps', shot: 'pushed', region: 'the bowler' };
+      }
+      if (fielder === keeper) {
+        return {
+          length: choose(rng, ['Good length', 'Short of a length']),
+          line: 'outside off',
+          shot: 'edged',
+          region: 'behind the stumps',
+        };
+      }
+      return playShot(rng, 'caught', style);
+  }
 }

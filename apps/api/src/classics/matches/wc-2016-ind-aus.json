@@ -1,0 +1,122 @@
+{
+  "id": "wc-2016-ind-aus",
+  "competition": "worldcup",
+  "title": "India v Australia, World Cup 2016",
+  "date": "2016-03-27",
+  "venue": "IS Bindra Stadium, Mohali",
+  "tagline": "The winner plays the semi-final. The loser goes home.",
+  "stars": [
+    "Virat Kohli",
+    "Steve Smith",
+    "MS Dhoni"
+  ],
+  "toss": {
+    "wonBy": "AUS",
+    "chose": "bat"
+  },
+  "teams": [
+    {
+      "code": "AUS",
+      "name": "Australia",
+      "city": "Australia",
+      "colour": "gold",
+      "keeper": "Peter Nevill",
+      "lineup": [
+        "Usman Khawaja",
+        "Aaron Finch",
+        "David Warner",
+        "Steve Smith",
+        "Glenn Maxwell",
+        "Shane Watson",
+        "James Faulkner",
+        "Peter Nevill",
+        "Adam Zampa",
+        "Nathan Coulter-Nile",
+        "Josh Hazlewood"
+      ]
+    },
+    {
+      "code": "IND",
+      "name": "India",
+      "city": "India",
+      "colour": "sky",
+      "keeper": "MS Dhoni",
+      "lineup": [
+        "Rohit Sharma",
+        "Shikhar Dhawan",
+        "Virat Kohli",
+        "Suresh Raina",
+        "Yuvraj Singh",
+        "MS Dhoni",
+        "Hardik Pandya",
+        "Ravindra Jadeja",
+        "Ravichandran Ashwin",
+        "Ashish Nehra",
+        "Jasprit Bumrah"
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "runs": 160,
+      "wickets": 6,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 8
+    },
+    {
+      "runs": 161,
+      "wickets": 4,
+      "overs": "19.1",
+      "legalBalls": 115,
+      "runRate": 8.4
+    }
+  ],
+  "result": "India won by 6 wickets",
+  "innings": [
+    [
+      "Nehra: 4, 0, 0, 0, 0, 0",
+      "Bumrah: 1, 4, 4, 4, 0, 4",
+      "Nehra: 0, 4, 1, 4, 0, 1",
+      "Ashwin: 1, 0, 6, 6, 5wd, wd, 2, 1",
+      "Nehra: 1, W caught Dhoni, 0, 1, 0, 0",
+      "Bumrah: 1lb, 0, 0, 1, 1, 1",
+      "Jadeja: 1, 2, 0, 1, 0, 1",
+      "Ashwin: wd, 1, 1, 4, 1, W stumped Dhoni, 1",
+      "Jadeja: 0, 0, 0, 1, 0, 0",
+      "Yuvraj: W caught Dhoni, 1, 1nb, 0, 1, wd, 1, 1",
+      "Hardik: 0, 0, 2, 0, 1, 1",
+      "Yuvraj: 1, 2, 2, 1, 1, 1",
+      "Hardik: 1, 0, 2, 0, 4, W caught Dhawan",
+      "Yuvraj: wd, 0, 2, 0, 0, 1, 0",
+      "Hardik: 1, wd, 4, 1, 1, 1, 1",
+      "Jadeja: 1, 1lb, 1, wd, 1, 4, 6",
+      "Bumrah: 1, 0, W bowled, 1, 0, 1",
+      "Nehra: 1, 1, 1, 0, 0, 1",
+      "Bumrah: 4, 1, 1, 1, 1, 1",
+      "Hardik: W caught Kohli (crossed), 0, 4, 1, 4, 6"
+    ],
+    [
+      "Hazlewood: 1, 4, 0, 1, 0, 1",
+      "Coulter-Nile: 0, 0, 0, 1, 1, 0",
+      "Hazlewood: wd, 0, 6, 1, 1, 0, 0",
+      "Coulter-Nile: 4, 1, 0, 0, W caught Khawaja (crossed), 1",
+      "Hazlewood: 1, 0, 4, 4, 1, 0",
+      "Watson: 1, 1, 1, 0, W bowled, 0",
+      "Faulkner: 0, 0, 1, 2, 4, 1",
+      "Watson: 1, 1, 2, W caught Nevill, 1, 0",
+      "Coulter-Nile: 4, 1, wd, 1, 0, 1, 1",
+      "Maxwell: 1, 1, 0, 1, 1, 2",
+      "Zampa: 0, 1, 1, 1, 0, 0",
+      "Maxwell: 1, 6, 2, 1, 1, 1",
+      "Zampa: 1, 0, 6, 1lb, 0, 1",
+      "Faulkner: 1, 1, 1, 1, 1, W caught Watson (crossed)",
+      "Watson: 0, 1, 1, 4, 1, 1",
+      "Hazlewood: 0, 2, 2, 4, 2, 2",
+      "Watson: 0, 1, 1, 1, 1lb, 4",
+      "Faulkner: 4, 4, 6, 2, 1lb, 2",
+      "Coulter-Nile: 0, 4, 4, 4, 0, 4",
+      "Faulkner: 4"
+    ]
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "id": "ipl-2023-rcb-lsg",
+  "competition": "ipl",
+  "title": "Bangalore v Lucknow, IPL 2023",
+  "date": "2023-04-10",
+  "venue": "M Chinnaswamy Stadium, Bengaluru",
+  "tagline": "212 on the board, and it still comes down to one ball.",
+  "stars": [
+    "Virat Kohli",
+    "KL Rahul",
+    "Faf du Plessis"
+  ],
+  "toss": {
+    "wonBy": "LSG",
+    "chose": "field"
+  },
+  "teams": [
+    {
+      "code": "RCB",
+      "name": "Royal Challengers Bangalore",
+      "city": "Bangalore",
+      "colour": "coral",
+      "keeper": "Dinesh Karthik",
+      "lineup": [
+        "Virat Kohli",
+        "Faf du Plessis",
+        "Glenn Maxwell",
+        "Dinesh Karthik",
+        "Anuj Rawat",
+        "Mahipal Lomror",
+        "Shahbaz Ahmed",
+        "David Willey",
+        "Wayne Parnell",
+        "Harshal Patel",
+        "Mohammed Siraj",
+        "Karn Sharma"
+      ]
+    },
+    {
+      "code": "LSG",
+      "name": "Lucknow Super Giants",
+      "city": "Lucknow",
+      "colour": "teal",
+      "keeper": "Nicholas Pooran",
+      "lineup": [
+        "Kyle Mayers",
+        "KL Rahul",
+        "Deepak Hooda",
+        "Krunal Pandya",
+        "Marcus Stoinis",
+        "Nicholas Pooran",
+        "Ayush Badoni",
+        "Jaydev Unadkat",
+        "Mark Wood",
+        "Ravi Bishnoi",
+        "Avesh Khan",
+        "Amit Mishra"
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "runs": 212,
+      "wickets": 2,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 10.6
+    },
+    {
+      "runs": 213,
+      "wickets": 9,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 10.65
+    }
+  ],
+  "result": "Lucknow Super Giants won by 1 wicket",
+  "innings": [
+    [
+      "Unadkat: 0, 2, 0, 1, 0, 1",
+      "Avesh: 1, 0, 6, 4, 0, 2lb",
+      "Krunal: 1, 1, 1, 0, 1, 4",
+      "Avesh: 4, 0, 4, 0, 0, 0",
+      "Krunal: 0, 1, 6, 0, 1, 1",
+      "Wood: 1, 4, 6, 1, 1, 1",
+      "Bishnoi: 1, 1, 0, wd, 1, 1, 1",
+      "Krunal: 1, 1, 1, 1lb, 1, 1",
+      "Bishnoi: 1, 0, 1, 1, 1, 2",
+      "Krunal: 0, 6, 1, 4, 1, 1",
+      "Bishnoi: 1, 4, 1, 0, 1, 0",
+      "Mishra: 1, 1, W caught Stoinis, 1, 1, 1",
+      "Wood: 0, 0, 1lb, 4lb, 0, 0",
+      "Mishra: 1, 1, 4, 6, 1, 0",
+      "Bishnoi: 0, 1, 6, 6, 1, 6",
+      "Wood: wd, 6, 1, 0, 0, 1, 0",
+      "Avesh: 6, 2, 1, 1, 4, 0",
+      "Unadkat: 1, 4, 1, 6, 6, wd, 4",
+      "Avesh: 6, 6, 1, 4, 2, 1",
+      "Wood: 1, 0, 0, wd, 6, W bowled, 1"
+    ],
+    [
+      "Siraj: 0, wd, 0, W bowled, 0, 0, 4lb",
+      "Willey: 0, 1, 1, 1, 2, 0",
+      "Siraj: 4, 1, 1, 0, 0, 0",
+      "Parnell: 1, 1, 4, wd, W caught Karthik, 0, W caught Karthik",
+      "Willey: 1, 0, 0, 0, 2, 4",
+      "Parnell: 1, 1, 1, 0, 0, 4",
+      "Willey: 1, 1, 1, 1, 1, 1",
+      "Harshal: 6, 4, 4, 0, 2, 1",
+      "Karn: 6, 4, 1, 1, 0, 4",
+      "Shahbaz: 1, 0, 6, 1, 1, 6",
+      "Karn: 1, wd, 6, 0, W caught Shahbaz, 0, 6",
+      "Siraj: W caught Kohli, wd, 4, 1, 0, wd, 0, 4",
+      "Karn: 2lb, 4, 1, 6, 6, 1",
+      "Harshal: 6, 1, 0, 1, 4, 6",
+      "Parnell: 1, 4, 1, 1, 6, 4",
+      "Willey: 0, 4, 1, 1, wd, 1, 6",
+      "Siraj: 2, 0, 0, 0, wd, 1, W caught Shahbaz",
+      "Harshal: 1, 4, 1, 1, 1, 1",
+      "Parnell: wd, wd, 1, 1, 4, W hit wicket, 1, 1",
+      "Harshal: 1, W bowled, 2, 1, W caught du Plessis, 1b"
+    ]
+  ]
+}

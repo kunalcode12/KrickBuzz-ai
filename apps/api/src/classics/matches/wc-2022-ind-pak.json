@@ -1,0 +1,122 @@
+{
+  "id": "wc-2022-ind-pak",
+  "competition": "worldcup",
+  "title": "India v Pakistan, World Cup 2022",
+  "date": "2022-10-23",
+  "venue": "Melbourne Cricket Ground, Melbourne",
+  "tagline": "Twenty-eight needed off eight balls, and Kohli is still there.",
+  "stars": [
+    "Virat Kohli",
+    "Babar Azam",
+    "Haris Rauf"
+  ],
+  "toss": {
+    "wonBy": "IND",
+    "chose": "field"
+  },
+  "teams": [
+    {
+      "code": "PAK",
+      "name": "Pakistan",
+      "city": "Pakistan",
+      "colour": "mint",
+      "keeper": "Mohammad Rizwan",
+      "lineup": [
+        "Mohammad Rizwan",
+        "Babar Azam",
+        "Shan Masood",
+        "Iftikhar Ahmed",
+        "Shadab Khan",
+        "Haider Ali",
+        "Mohammad Nawaz",
+        "Asif Ali",
+        "Shaheen Afridi",
+        "Haris Rauf",
+        "Naseem Shah"
+      ]
+    },
+    {
+      "code": "IND",
+      "name": "India",
+      "city": "India",
+      "colour": "sky",
+      "keeper": "Dinesh Karthik",
+      "lineup": [
+        "KL Rahul",
+        "Rohit Sharma",
+        "Virat Kohli",
+        "Suryakumar Yadav",
+        "Axar Patel",
+        "Hardik Pandya",
+        "Dinesh Karthik",
+        "Ravichandran Ashwin",
+        "Mohammed Shami",
+        "Bhuvneshwar Kumar",
+        "Arshdeep Singh"
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "runs": 159,
+      "wickets": 8,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 7.95
+    },
+    {
+      "runs": 160,
+      "wickets": 6,
+      "overs": "20.0",
+      "legalBalls": 120,
+      "runRate": 8
+    }
+  ],
+  "result": "India won by 4 wickets",
+  "innings": [
+    [
+      "Bhuvneshwar: 0, 0, 0, 0, 0, wd, 0",
+      "Arshdeep: W lbw, 0, 0, 0, 1, 4",
+      "Bhuvneshwar: wd, 0, 0, 2, 0, 1, 0",
+      "Arshdeep: 4, 1, 0, 0, 0, W caught Bhuvneshwar",
+      "Bhuvneshwar: 0, 3, 2, 0, 4, 0",
+      "Shami: 0, 0, 4, 3, 0, 1",
+      "Hardik: 0, 3, 0, 1, 1, 4",
+      "Shami: wd, 0, 1lb, 1, 0, 0, 0",
+      "Ashwin: 1lb, 0, 1, 2, 1, 1",
+      "Hardik: 2, 1, 1, 4, 1, 1lb",
+      "Ashwin: 1, 0, 2, 0, 6, 1",
+      "Axar: 6, 0, 6, 6, 0, 3",
+      "Shami: 0, W lbw, 0, 4, 0, 1",
+      "Hardik: 0, W caught Suryakumar, 0, 2, 0, W caught Suryakumar",
+      "Ashwin: 1, wd, 0, 1, 2, 2, 1",
+      "Hardik: 1, 4, 0, 4, W caught Karthik, 1",
+      "Arshdeep: 1, 2, 1, W caught Karthik, 2, wd, 2",
+      "Shami: 0, 4, 4, 0, 1, 1",
+      "Arshdeep: 1, 1, 6, 4, 1lb, 1",
+      "Bhuvneshwar: wd, 1, W caught Bhuvneshwar, 6, 0, 0, 2b"
+    ],
+    [
+      "Shaheen: 0, 1, 1, 1, 0, 2",
+      "Naseem: 0, 0, 2, 0, W bowled, 0",
+      "Shaheen: 0, 1, 0, 2, 0, 0",
+      "Rauf: 0, W caught Iftikhar, 4, 3, 0, 0",
+      "Naseem: 0, 0, 3, 1, 0, 1",
+      "Rauf: 0, 4, W caught Rizwan, 2, 1lb, 2",
+      "Shadab: W run out Rizwan, 0, 1, 0, 1, 0",
+      "Nawaz: 1, 0, 1, 1, 1, 1",
+      "Shadab: 1, 1, 0, 0, 0, 1",
+      "Nawaz: 0, 1, 2, 0, 0, 1",
+      "Shadab: 0, 4, 1, 1, 1, 2",
+      "Nawaz: 6, 1, 0, 6, 1, 6",
+      "Shaheen: 1, 2, 1, 4, 1, 0",
+      "Shadab: 4, 1, 0, 1, 0, 1",
+      "Naseem: 2, 1, 1, 4, 1, 1",
+      "Rauf: 0, 1, 0, 1, 3wd, 0, 1",
+      "Naseem: 1, 2, 0, 1, 0, 2",
+      "Shaheen: 4, wd, 2, 4, 1, 1, 4",
+      "Rauf: 1, 1, 0, 1, 6, 6",
+      "Nawaz: W caught Babar, 1, 2, 6nb, wd, 3b, W stumped Rizwan, wd, 1"
+    ]
+  ]
+}
