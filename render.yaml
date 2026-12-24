@@ -1,0 +1,52 @@
+# Render reads this when you choose New > Blueprint. It asks once for every value marked sync: false.
+services:
+  - type: web
+    name: krikbuzz-api
+    runtime: node
+    plan: free
+    # The region closest to India. The database and Redis belong in the same city, because every ball
+    # takes several trips to the database.
+    region: singapore
+    # The build tools are dev dependencies, which npm would leave out in production.
+    buildCommand: npm ci --include=dev && npm run build -w @krikbuzz/api
+    # Without npm in between, the shutdown signal goes straight to the server.
+    startCommand: node --enable-source-maps apps/api/dist/server.js
+    healthCheckPath: /api/health
+    # A change to the web app or the docs does not interrupt the match.
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/shared/**
+        - package.json
+        - package-lock.json
+        - .node-version
+        - render.yaml
+      ignoredPaths:
+        - '**/test/**'
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false
+      - key: WEB_ORIGINS
+        sync: false

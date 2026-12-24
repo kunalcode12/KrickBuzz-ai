@@ -7,6 +7,7 @@ import {
 import { and, asc, desc, eq, min, sql } from 'drizzle-orm';
 import type { Database } from '../db/client';
 import { predictions, users } from '../db/schema';
+import { publicPicture } from '../profile/picture';
 
 const SHOWN = 20;
 
@@ -16,7 +17,7 @@ export class LeaderboardService {
 
   constructor(private readonly db: Database) {}
 
-  /** Call when an over has been settled. */
+  /** Call when an over has been settled, or when a fan has a new name or picture. */
   forget(): void {
     this.tables.clear();
   }
@@ -51,7 +52,14 @@ export class LeaderboardService {
     const exact = sql<number>`(count(*) filter (where ${predictions.points} = ${POINTS_EXACT}))::int`;
     const made = sql<number>`count(*)::int`;
     const rows = await this.db
-      .select({ userId: predictions.userId, name: users.name, points, exact, predictions: made })
+      .select({
+        userId: predictions.userId,
+        name: users.name,
+        picture: users.picture,
+        points,
+        exact,
+        predictions: made,
+      })
       .from(predictions)
       .innerJoin(users, eq(users.id, predictions.userId))
       .where(
@@ -61,9 +69,13 @@ export class LeaderboardService {
           fixture === null ? undefined : eq(predictions.fixture, fixture),
         ),
       )
-      .groupBy(predictions.userId, users.name)
+      .groupBy(predictions.userId, users.name, users.picture)
       // Level on points: more exact hits first, then fewer attempts, then whoever started earlier.
       .orderBy(desc(points), desc(exact), asc(made), asc(min(predictions.id)));
-    return rows.map((row, i) => ({ rank: i + 1, ...row }));
+    return rows.map(({ picture, ...row }, i) => ({
+      rank: i + 1,
+      ...row,
+      picture: publicPicture(row.userId, picture),
+    }));
   }
 }

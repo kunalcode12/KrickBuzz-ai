@@ -4,17 +4,22 @@ import type { Database } from '../db/client';
 import { users } from '../db/schema';
 import { AppError, conflict, pgErrorCode, PG_UNIQUE_VIOLATION } from '../lib/errors';
 import type { Logger } from '../lib/logger';
+import { publicPicture } from '../profile/picture';
 import { checkPassword, hashPassword } from './passwords';
 import type { Tokens } from './tokens';
 
 type UserRow = typeof users.$inferSelect;
 
-const toPublic = (row: UserRow): PublicUser => ({
-  id: row.id,
-  name: row.name,
-  email: row.email,
-  role: row.role,
-});
+function toPublic(row: UserRow): PublicUser {
+  const picture = publicPicture(row.id, row.picture);
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    role: row.role,
+    ...(picture && { picture }),
+  };
+}
 
 export class AuthService {
   constructor(
@@ -49,8 +54,19 @@ export class AuthService {
   }
 
   async findById(id: string): Promise<PublicUser | null> {
-    const [row] = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
+    const row = await this.rowOf(id);
     return row ? toPublic(row) : null;
+  }
+
+  /** A fresh login for somebody who has just changed their profile. */
+  async sessionOf(id: string): Promise<AuthResponse | null> {
+    const row = await this.rowOf(id);
+    return row ? this.respond(row) : null;
+  }
+
+  private async rowOf(id: string): Promise<UserRow | undefined> {
+    const [row] = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
+    return row;
   }
 
   /** Read from the database, not the token, so taking the admin role away works immediately. */
