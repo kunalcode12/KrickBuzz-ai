@@ -86,9 +86,9 @@ export function scoreAt(innings: InningsState, legalBalls: number): string | nul
   return over?.complete ? `${over.total.runs}/${over.total.wickets}` : null;
 }
 
-/** "1 over", "4 overs" or "3.2 overs", the way people say it. */
-export function oversText(legalBalls: number): string {
-  const label = formatOvers(legalBalls).replace(/\.0$/, '');
+/** "1 over", "4 overs" or "3.2 overs", the way people say it. Takes legal balls, or "4.0". */
+export function oversText(overs: number | string): string {
+  const label = (typeof overs === 'number' ? formatOvers(overs) : overs).replace(/\.0$/, '');
   return `${label} ${label === '1' ? 'over' : 'overs'}`;
 }
 

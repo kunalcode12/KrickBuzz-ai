@@ -1,5 +1,6 @@
 import { surname, WICKETS_PER_SIDE, type Ball, type WicketKind } from '@krikbuzz/shared';
-import { biggestPartnership, howOut, plural } from '../../matches/stats';
+import { biggestPartnership, howOut, oversText, plural } from '../../matches/stats';
+import { NUMBER_WORDS } from '../question';
 import {
   allBatters,
   batterCard,
@@ -49,20 +50,64 @@ export const partnerships: Topic = {
   },
 };
 
-export const lastWicket: Topic = {
-  step: 'Looking at the last wicket',
-  matches: says(
-    /\b(last|latest|recent|previous) (wicket|dismissal|man out|batter out)\b|\bwho (just )?(got|is|was|has gotten) out\b|\bkaun out\b/,
-  ),
-  find: (m) => {
-    const ball = m.balls.findLast((b) => b.wicket);
-    if (!ball) return { answer: 'No wicket has fallen yet.', facts: [] };
-    const innings = m.state.innings[ball.innings - 1]!;
-    const line = innings.batters.find((b) => b.name === ball.wicket!.player)!;
+const ORDINAL = `(${NUMBER_WORDS.join('|')}|\\d{1,2}(?:st|nd|rd|th))`;
+const OUT = '(?:out|dismissed|to (?:go|fall|get out|be (?:out|dismissed)))';
+const A_WICKET = `(?:wicket(?! (?:tak|keep))|dismissal|(?:(?:man|batter|batsman|player|one) )?${OUT})`;
+
+/** "The third wicket", "the first man out" or "who got out second?" */
+const NUMBERED = new RegExp(
+  `\\b${ORDINAL} ${A_WICKET}\\b|\\b(?:out|dismissed|fell) ${ORDINAL}\\b(?! (?:innings|over|ball))`,
+);
+const LATEST = new RegExp(
+  `\\b(?:last|latest|recent|previous) ${A_WICKET}\\b|\\bwho (?:just )?(?:got|is|was|has gotten) out\\b(?! in\\b)|\\bkaun out\\b`,
+);
+const WHO = /\b(who|whom|whose|kaun|kis\w*|which (batter|batsman|bowler|player|man))\b/;
+const WHO_TOOK_IT = /\b(took|taken|takes?|claimed|got (the|that)|bowlers?)\b/;
+
+/** 3 for "the third wicket". Null when a question gives no number. */
+function numberOf(text: string): number | null {
+  const found = NUMBERED.exec(text.replace(/\bpehl[aei]( kaun)?\b/, 'first'));
+  const word = found?.[1] ?? found?.[2];
+  return word ? NUMBER_WORDS.indexOf(word) + 1 || parseInt(word) : null;
+}
+
+export const thatWicket: Topic = {
+  step: 'Looking at that wicket',
+  matches: (q) => numberOf(q.text) !== null || LATEST.test(q.text),
+  find: (m, q) => {
+    const number = numberOf(q.text);
+    const wantsBowler = WHO_TOOK_IT.test(q.text);
+    const role = wantsBowler ? 'bowling' : 'batting';
+    const innings = chosen(m, q, role);
+    const now = innings.at(-1);
+    if (!now) return notYet(q, role);
+
+    // The first wicket is the first of this innings. The last one may have been in the one before.
+    const numbers = (number ? [now] : innings).map((i) => i.number);
+    const balls = m.balls.filter((b) => b.wicket && numbers.includes(b.innings));
+    const ball = number ? balls[number - 1] : balls.at(-1);
+    if (!ball) {
+      const { batting, wickets, closed } = now;
+      const lost = `${plural(wickets, 'wicket')}${closed ? '' : ' so far'}`;
+      return {
+        answer: `${batting.name} have ${wickets === 0 ? 'not lost a wicket yet' : `lost ${lost}`}.`,
+        facts: m.falls(now),
+      };
+    }
+
+    const within = m.state.innings[ball.innings - 1]!;
+    const line = within.batters.find((b) => b.name === ball.wicket!.player)!;
+    const place = number ? NUMBER_WORDS[number - 1] : 'last';
+    const how = `${howOut(line.dismissal!)}, for ${battingLine(line)}. ${m.scoreWhenOut(line.name)}`;
+    // Nobody is credited with a run-out.
+    const isBowlers = wantsBowler && ball.wicket!.kind !== 'run out';
     return {
-      answer: `${line.name} was the last to go, ${howOut(line.dismissal!)}, for ${battingLine(line)}. That was in over ${ball.over + 1} of the ${innings.batting.name} innings.`,
-      facts: [m.batter(line), m.ball(ball), ...m.falls(innings).slice(-2)],
-      mustName: [line.name],
+      answer: isBowlers
+        ? `${ball.bowler} took the ${place} wicket: ${line.name}, ${how}`
+        : `${line.name} was the ${place} to go, ${how}`,
+      facts: [m.batter(line), m.ball(ball), ...m.falls(within)],
+      // "The third wicket fell at 24/3" is a good answer, unless the question is who it was.
+      mustName: WHO.test(q.text) ? [isBowlers ? ball.bowler : line.name] : undefined,
       card: batterCard(line),
     };
   },
@@ -71,7 +116,7 @@ export const lastWicket: Topic = {
 export const fallOfWickets: Topic = {
   step: 'Listing the wickets',
   matches: says(
-    /\bfall of (the )?wickets?\b|\bhow many wickets\b|\b(list|all|which) .*\bwickets\b|\bdismissals\b|\b(who|which (batters?|players?)) (all )?(are|have been) out\b|\bwickets? (have |has |are |is )?(fallen|fell|lost|down|gone|left|in hand|remaining)\b|\bkitne wickets?\b/,
+    /\bfall of (the )?wickets?\b|\bhow many wickets\b|\b(list|all|which) .*\bwickets\b|\bdismissals\b|\b(who|(which|how many) (batters?|batsm[ae]n|players?)) (all )?(are|have been) out\b|\bwho (got|was) out in\b|\bwickets? (have |has |are |is )?(fallen|fell|lost|down|gone|left|in hand|remaining)\b|\bkitne wickets?\b/,
   ),
   find: (m, q) => {
     const taken = /\b(taken|took|take)\b/.test(q.text);
@@ -93,12 +138,12 @@ export const fallOfWickets: Topic = {
       return { answer: `${batting.name} ${verb} ${left} in hand, after losing ${wickets}.`, facts };
     }
     if (/\b(fall|list|all|which|who|dismissals)\b/.test(q.text)) {
-      const each = falls.map((f) => `${f.player} at ${f.runs}`);
+      const each = falls.map((f) => `${f.player} at ${f.runs}/${f.wicket}`);
       const answer = `${batting.name} have lost ${plural(wickets, 'wicket')}: ${list(each)}.`;
       return { answer, facts };
     }
     return {
-      answer: `${batting.name} have lost ${plural(wickets, 'wicket')}. The last was ${last.player}, at ${last.runs}, after ${last.overs} overs.`,
+      answer: `${batting.name} have lost ${plural(wickets, 'wicket')}. The last was ${last.player}, at ${last.runs}/${last.wicket}, after ${oversText(last.overs)}.`,
       facts,
     };
   },

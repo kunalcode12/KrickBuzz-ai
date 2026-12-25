@@ -8,6 +8,7 @@ import {
   type Ball,
   type BatterLine,
   type BowlerLine,
+  type FallOfWicket,
   type InningsState,
   type MatchState,
   type OverLine,
@@ -113,12 +114,7 @@ export class MatchFacts {
     else facts.push({ about: [name], text: `${name} has not bowled in this match so far.` });
 
     const fall = batted?.falls.find((f) => f.player === name);
-    if (fall) {
-      facts.push({
-        about: [name],
-        text: `${name} was out at ${fall.runs}/${fall.wicket}, after ${fall.overs} overs.`,
-      });
-    }
+    if (batted && fall) facts.push(this.fall(batted, fall));
     const victims = this.balls.filter(
       (b) => b.bowler === name && b.wicket && b.wicket.kind !== 'run out',
     );
@@ -167,10 +163,52 @@ export class MatchFacts {
         { about: [innings.batting.name], text: `${innings.batting.name} have not lost a wicket.` },
       ];
     }
-    return innings.falls.map((f) => ({
-      about: [f.player, innings.batting.name],
-      text: `Wicket ${f.wicket}: ${f.player} at ${f.runs} runs, after ${f.overs} overs.`,
-    }));
+    return innings.falls.map((f) => this.fall(innings, f));
+  }
+
+  /** Says whose total it is. "Pillai at 133 runs" sounds as if he had made them. */
+  private fall({ batting }: InningsState, { wicket, player, runs, overs }: FallOfWicket): Fact {
+    return {
+      about: [player, batting.name],
+      text: `Wicket ${wicket}: ${player} got out when ${batting.name} were ${runs}/${wicket}, after ${oversText(overs)}.`,
+    };
+  }
+
+  /** For example "India were 133/4 then, after 12.1 overs." Empty for somebody who is still in. */
+  scoreWhenOut(player: string): string {
+    const innings = this.inningsOf(player, 'batting');
+    const fall = innings?.falls.find((f) => f.player === player);
+    if (!innings || !fall) return '';
+    return `${innings.batting.name} were ${fall.runs}/${fall.wicket} then, after ${oversText(fall.overs)}.`;
+  }
+
+  /** Both innings have a last wicket, so the latest one of the match is named outright. */
+  latestWicket(): Fact[] {
+    const ball = this.balls.findLast((b) => b.wicket);
+    if (!ball) return [];
+    const { player, kind } = ball.wicket!;
+    // Nobody is credited with a run-out.
+    const taker = kind === 'run out' ? [] : [ball.bowler];
+    return [
+      {
+        about: [player, ...taker],
+        text: `Latest wicket of the match: ${player}, ${taker[0] ? `taken by ${taker[0]}` : kind}. ${this.scoreWhenOut(player)}`,
+      },
+    ];
+  }
+
+  /** Who came in when, and who went when, in two lines. */
+  order({ number, batting, batters, falls }: InningsState): Fact[] {
+    const names = batters.map((b) => b.name);
+    const wickets = falls.map(
+      (f) => `${f.player} at ${f.runs}/${f.wicket} (${oversText(f.overs)})`,
+    );
+    return [
+      `${batting.name} batted in this order: ${names.join(', ')}.`,
+      falls.length > 0
+        ? `Wickets of ${batting.name} in innings ${number}, in order: ${wickets.join(', ')}.`
+        : `${batting.name} have not lost a wicket.`,
+    ].map((text) => ({ about: [batting.name, ...names], text }));
   }
 
   extras(innings: InningsState): Fact {

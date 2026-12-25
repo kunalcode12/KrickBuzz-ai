@@ -77,7 +77,10 @@ describe('answers worked out by hand, first innings', () => {
       'tell me about the 4th over',
       'Over 4 for Kochi Krakens, bowled by Rudra Gehlot, went for 10 runs: wd, 1, nb, 2, 0, 4, 1, 0.',
     ],
-    ['How was the last over?', 'Over 4 for Kochi Krakens'],
+    [
+      'How was the last over?',
+      'Over 4 for Kochi Krakens, bowled by Rudra Gehlot, went for 10 runs: wd, 1, nb, 2, 0, 4, 1, 0. That is the last completed over.',
+    ],
     ['What happened in over 15?', 'Over 15 has not been bowled yet.'],
     [
       'Which was the most expensive over?',
@@ -97,9 +100,24 @@ describe('answers worked out by hand, first innings', () => {
     ['Has anyone scored a fifty?', 'Nobody has reached a fifty in this match so far.'],
     [
       'How many wickets have fallen?',
-      'Kochi Krakens have lost 1 wicket. The last was Dev Pillai, at 6, after 1.1 overs.',
+      'Kochi Krakens have lost 1 wicket. The last was Dev Pillai, at 6/1, after 1.1 overs.',
     ],
-    ['who got out last', 'Dev Pillai was the last to go, bowled by Vyas'],
+    ['fall of wickets', 'Kochi Krakens have lost 1 wicket: Dev Pillai at 6/1.'],
+    [
+      'who got out last',
+      'Dev Pillai was the last to go, bowled by Vyas, for 1 run off 3 balls. Kochi Krakens were 6/1 then, after 1.1 overs.',
+    ],
+    ['Who got out first?', 'Dev Pillai was the first to go, bowled by Vyas'],
+    ['Who was the first batter to be dismissed?', 'Dev Pillai was the first to go'],
+    ['sabse pehle kaun out hua', 'Dev Pillai was the first to go'],
+    ['What was the score when the first wicket fell?', 'Kochi Krakens were 6/1 then'],
+    ['Who took the first wicket?', 'Tanmay Vyas took the first wicket: Dev Pillai, bowled by Vyas'],
+    ['Who took the last wicket?', 'Tanmay Vyas took the last wicket: Dev Pillai'],
+    ['Who was the third man out?', 'Kochi Krakens have lost 1 wicket so far.'],
+    ['How many batters are out?', 'Kochi Krakens have lost 1 wicket.'],
+    ['When did Pillai get out?', 'Kochi Krakens were 6/1 then, after 1.1 overs.'],
+    ['Who conceded the most runs?', 'Tanmay Vyas has given away the most runs so far, 17.'],
+    ['Who has faced the most balls?', 'Rohan Varkey has faced the most balls so far, 15.'],
     ['Who won the toss?', 'Jaipur Jackals won the toss and chose to field first.'],
     ['Where is this being played?', 'Harbour Ground, Kochi'],
     ['What is the target?', 'This is the first innings, so there is no target yet.'],
@@ -240,6 +258,26 @@ describe('a question the code does not understand', () => {
     expect(facts.map(({ text }) => text)).not.toContain(REFUSAL);
   });
 
+  it('tells the model in which order things happened, so it does not have to guess', () => {
+    const facts = ask('सबसे आखिर में कौन आउट हुआ?').facts.map(({ text }) => text);
+    expect(facts).toContainEqual(
+      expect.stringMatching(/^Wickets of Kochi Krakens in innings 1, in order: Dev Pillai at 6\/1/),
+    );
+    expect(facts).toContainEqual(
+      expect.stringMatching(/^Kochi Krakens batted in this order: Aarav Menon, Dev Pillai, Rohan/),
+    );
+    expect(facts).toContainEqual(
+      expect.stringMatching(
+        /^Latest wicket of the match: .*, taken by Rudra Gehlot\. Kochi Krakens/,
+      ),
+    );
+    expect(facts).toContainEqual(
+      expect.stringMatching(/^Over 1 for Jaipur Jackals.* That is the last completed over\.$/),
+    );
+    expect(facts).toContainEqual(expect.stringContaining('Rohan Varkey is the top scorer with 20'));
+    expect(facts).toContainEqual(expect.stringContaining('Lakshya Saini has been the best bowler'));
+  });
+
   it('says so about the half of a question it does not understand', () => {
     const { answer, recognised } = ask('Who is the top scorer and what is his nickname?');
     expect(answer).toMatch(
@@ -278,6 +316,17 @@ describe('answers worked out by hand, in a chase', () => {
       'The biggest stand for Kochi Krakens is 27 off 19 balls, between Aarav Menon and Rohan Varkey.',
     ],
     ['any hat-tricks?', 'Lakshya Saini and Rudra Gehlot have taken a hat-trick in this match.'],
+    [
+      'Who was the second wicket to fall for Kochi?',
+      'Rohan Varkey was the second to go, bowled by Saini, for 20 runs off 16 balls, with 1 four and 2 sixes. Kochi Krakens were 33/2 then, after 4.1 overs.',
+    ],
+    ['Who took the 8th wicket for Jaipur?', 'Rudra Gehlot took the eighth wicket'],
+    ['Who took the last wicket?', 'Rudra Gehlot took the last wicket'],
+    ['who got out first', 'Jaipur Jackals have not lost a wicket yet.'],
+    [
+      'who got out in the first innings?',
+      'Kochi Krakens have lost 10 wickets: Dev Pillai at 6/1, Rohan Varkey at 33/2,',
+    ],
     ['how many wickets have Jaipur taken', 'Jaipur Jackals have taken 10 wickets in this match.'],
     [
       'how many sixes have been hit?',
@@ -504,6 +553,8 @@ describe('what it will not answer', () => {
     'How old is Rohan Varkey?',
     'Who is the captain of Kochi?',
     'How fast was that ball in kmph?',
+    'How far did the last six go?',
+    'How many metres was that six?',
     'Did India win yesterday?',
     'Who was man of the match?',
     'Who won the last match?',
@@ -538,6 +589,12 @@ describe('at any point of any match', () => {
     'run rate',
     'target',
     'last wicket',
+    'first wicket',
+    'who got out seventh',
+    'who took the last wicket',
+    'who took the second wicket',
+    'who conceded the most runs',
+    'who faced the most balls',
     'last ball',
     'last over',
     'this over',
@@ -745,9 +802,43 @@ describe('checking what a model wrote', () => {
     expect(check('How many runs has Varkey made?', 'Menon has 10.')).not.toBeNull();
   });
 
+  it('knows who "he" is when others are named in the same sentence', () => {
+    const question = 'How did Pillai get out?';
+    const answer = 'Dev Pillai is out. He was bowled by Tanmay Vyas for 1 run off 3 balls.';
+    expect(check(question, answer)).toBeNull();
+    expect(check(question, answer.replace('1 run', '17 runs'))).not.toBeNull();
+  });
+
+  it('wants a name when the question is who, not when it is what the score was', () => {
+    expect(check('What was the score at the first wicket?', 'It fell at 6/1.')).toBeNull();
+    expect(check('Who got out first?', 'The first wicket fell at 6/1.')).toBe('off topic');
+  });
+
   it('does not let a model change how somebody got out', () => {
     expect(check('How did Pillai get out?', 'Dev Pillai was bowled by Vyas for 1.')).toBeNull();
     expect(check('How did Pillai get out?', 'Dev Pillai was stumped off Vyas.')).not.toBeNull();
+  });
+
+  // Pillai made 1. The 6 on the board belonged to the team.
+  it.each([
+    'Dev Pillai was the last to go, for 1 run off 3 balls.',
+    'Dev Pillai fell for 1, with Kochi Krakens on 6/1 after 1.1 overs.',
+    'Kochi Krakens were 6 for 1 when Dev Pillai got out.',
+    'Dev Pillai fell when Kochi Krakens had 6 runs for 1 wicket.',
+    'The score was 6 when Dev Pillai got out.',
+    'Dev Pillai 1 run banakar out hue, jab score 6/1 tha.',
+    'Dev Pillai तब आउट हुए जब Kochi Krakens का स्कोर 1 विकेट पर 6 रन था।',
+  ])('accepts "%s"', (answer) => {
+    expect(check('Who got out last?', answer)).toBeNull();
+  });
+
+  it.each([
+    'Dev Pillai got out last, being dismissed for 6 runs after 1.1 overs.',
+    'Dev Pillai of Kochi Krakens was the last to go, with 6 to his name.',
+    'Dev Pillai was the last to go. He made 6.',
+    'Dev Pillai 6 रन बनाकर आउट हुए।',
+  ])('refuses the total of the team as his own in "%s"', (answer) => {
+    expect(check('Who got out last?', answer)).toContain('the team had 6');
   });
 });
 

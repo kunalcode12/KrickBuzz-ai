@@ -79,6 +79,34 @@ export function chosen(m: MatchFacts, q: Question, role: 'batting' | 'bowling'):
 export const one = (m: MatchFacts, q: Question, role: 'batting' | 'bowling' = 'batting') =>
   chosen(m, q, role).at(-1) ?? null;
 
+interface Count<Line> {
+  step: string;
+  matches: RegExp;
+  lines: (m: MatchFacts, q: Question) => Line[];
+  count: (line: Line) => number;
+  /** What follows after "Fateh Brar has", such as "bowled the most so far, 4 overs". */
+  inWords: (line: Line) => string;
+  nobodyYet: string;
+  fact: (m: MatchFacts, line: Line) => Fact;
+}
+
+/** Who has the most of something that only needs counting. */
+export const whoHasMost = <Line extends { name: string }>(what: Count<Line>): Topic => ({
+  step: what.step,
+  matches: says(what.matches),
+  find: (m, q) => {
+    const ranked = bestFirst(what.lines(m, q), what.count);
+    const [top] = ranked;
+    if (!top || what.count(top) === 0) return { answer: what.nobodyYet, facts: [] };
+    const level = ranked.filter((line) => what.count(line) === what.count(top)).map((l) => l.name);
+    return {
+      answer: `${list(level)} ${level.length === 1 ? 'has' : 'have'} ${what.inWords(top)}${level.length === 1 ? '' : ' each'}.`,
+      facts: ranked.slice(0, 6).map((line) => what.fact(m, line)),
+      mustName: level,
+    };
+  },
+});
+
 export const notYet = (q: Question, role: 'batting' | 'bowling' = 'batting'): Finding => ({
   answer: q.teams[0]
     ? `${q.teams[0].name} have not ${role === 'batting' ? 'batted' : 'bowled'} yet.`

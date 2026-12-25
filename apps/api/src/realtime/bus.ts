@@ -63,14 +63,15 @@ export class RedisBus implements Bus {
     private readonly me: string,
     private readonly log: Logger,
   ) {
-    // Subscribing has to survive a slow connection, so this side may queue its one command.
-    this.subscriber = new Redis(url, { ...redisOptions, enableOfflineQueue: true });
+    this.subscriber = new Redis(url, { ...redisOptions, autoResubscribe: false });
     this.subscriber.on('error', (error) => log.warn({ err: error }, 'Redis subscriber error'));
     this.subscriber.on('message', (_channel, text) => this.receive(text));
-    this.subscriber
-      .subscribe(CHANNEL)
-      .then(() => this.sayHello(true))
-      .catch((error: unknown) => log.warn({ err: error }, 'Could not subscribe to Redis'));
+    // Also after an outage, and when Redis was away while this server started.
+    this.subscriber.on('ready', () => {
+      this.join().catch((error: unknown) =>
+        log.warn({ err: error }, 'Could not subscribe to Redis'),
+      );
+    });
     this.timer = setInterval(() => this.sayHello(false), PEER_CHECK_MS);
   }
 
@@ -96,6 +97,13 @@ export class RedisBus implements Bus {
   shareViewers(count: number): void {
     this.viewers = count;
     if (this.peerCount > 0) this.sayHello(false);
+  }
+
+  private async join(): Promise<void> {
+    await this.subscriber.subscribe(CHANNEL);
+    // Both connections open side by side, and a hello sent before the other one is ready gets lost.
+    if (this.publisher.status === 'ready') this.sayHello(true);
+    else this.publisher.once('ready', () => this.sayHello(true));
   }
 
   private sayHello(reply: boolean): void {

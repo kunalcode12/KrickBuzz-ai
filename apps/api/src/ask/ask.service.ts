@@ -120,7 +120,7 @@ export class AskService {
     const { ai, log } = this.options;
     let answer = '';
     let pending = '';
-    const { facts, mustName, question: asked } = found;
+    const { facts, mustName, question: asked, recognised } = found;
     const newCheck = () => new FactCheck(facts, names, mustName, asked.players);
     let check = newCheck();
     let problem: string | null = null;
@@ -145,14 +145,16 @@ export class AskService {
           const [sentences, rest] = event.type === 'end' ? [[pending], ''] : cutSentences(pending);
           pending = rest;
           for (const sentence of sentences) {
-            if (sentence.includes(NOT_IN_DATA)) {
+            const givesUp = sentence.includes(NOT_IN_DATA);
+            // Now and then a model overlooks the answer to a plain question. Then ours is shown.
+            if (givesUp && !(recognised && asked.isPlain)) {
               if (answer) yield { type: 'restart' };
               // Of two questions in one, we may have the answer to one ourselves.
-              const refusal = found.recognised ? NOT_KNOWN : this.computed(found);
+              const refusal = recognised ? NOT_KNOWN : this.computed(found);
               yield { type: 'text', text: refusal.answer };
               return refusal;
             }
-            problem = check.problemWith(sentence);
+            problem = givesUp ? 'overlooked the answer' : check.problemWith(sentence);
             if (problem) break;
             answer += sentence;
             if (sentence) yield { type: 'text', text: sentence };

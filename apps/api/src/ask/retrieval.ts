@@ -12,9 +12,13 @@ import {
 } from './question';
 import { realStory } from './real-story';
 import { TOPICS } from './topics';
+import { bestBowler } from './topics/bowling';
+import { thatOver } from './topics/overs';
+import { topScorer } from './topics/players';
+import { partnerships } from './topics/wickets';
 
 const MAX_TOPICS = 3;
-const MAX_FACTS = 45;
+const MAX_FACTS = 60;
 
 /** Everything needed to answer a question, with or without a model. */
 export interface Retrieval {
@@ -60,7 +64,8 @@ const NOT_RECORDED = anyOf(
   // Around the match
   'weather|rain\\w*|temperature|humid\\w*|pitch|crowd|attendance|tickets?|tv channel',
   'where (can|do|should) i|umpires?|commentators?|sponsor\\w*|drs|reviews?|super over',
-  'bowling speed|how fast|fastest ball|kmph|kph|(man|player) of the match|mvp',
+  'bowling speed|how fast|fastest ball|kmph|kph|how far (did|was)|met(er|re)s?',
+  '(man|player) of the match|mvp',
   // About the people in it
   'captains?|skippers?|coach\\w*|injur\\w*|age|umar|old is|how old|how tall|height|born|birthday',
   'religio\\w*|dharm|mazhab|caste|politic\\w*',
@@ -112,20 +117,33 @@ const ready = (question: Question, answer: string, refused: boolean): Retrieval 
   refused,
 });
 
-/** When no topic fits, the model gets the whole scorecard and decides whether it holds the answer. */
-function wholeScorecard(m: MatchFacts): Fact[] {
+/** What most questions are about. */
+const USUAL_TOPICS = [topScorer, bestBowler, partnerships, thatOver];
+
+/**
+ * When no topic fits, the model gets the whole scorecard and decides whether it holds the answer.
+ * The usual answers come first, worked out: a model that searches a long list may pick a wrong line.
+ */
+function wholeScorecard(m: MatchFacts, q: Question): Fact[] {
+  const latestFirst = [...m.state.innings].reverse();
+  const usual = USUAL_TOPICS.flatMap((topic) => {
+    const finding = topic.find(m, q);
+    if (!finding?.answer || finding.facts.length === 0) return [];
+    return [{ about: finding.mustName ?? [], text: finding.answer }];
+  });
   return [
     ...m.atTheCrease(),
+    ...m.latestWicket(),
+    ...usual,
+    ...m.state.innings.flatMap((innings) => m.order(innings)),
     m.toss(),
     m.venue(),
-    ...[...m.state.innings]
-      .reverse()
-      .flatMap((innings) => [
-        ...battersByRuns(innings).map((b) => m.batter(b)),
-        ...bowlersByWickets(innings).map((b) => m.bowler(b)),
-        m.extras(innings),
-        m.boundaries(innings),
-      ]),
+    ...latestFirst.flatMap((innings) => [
+      ...battersByRuns(innings).map((b) => m.batter(b)),
+      ...bowlersByWickets(innings).map((b) => m.bowler(b)),
+      m.extras(innings),
+      m.boundaries(innings),
+    ]),
   ];
 }
 
@@ -163,7 +181,11 @@ export function retrieve(
   const answers = new Set(found.map(({ answer }) => answer));
   if (answers.size > 1 && answers.delete(REFUSAL)) answers.add(THE_REST);
   return {
-    question: { ...first!.question, text: normalise(raw) },
+    question: {
+      ...first!.question,
+      text: normalise(raw),
+      isPlain: found.every(({ question }) => question.isPlain),
+    },
     steps: [...new Set(found.flatMap(({ steps }) => steps))],
     facts: unique(found.flatMap(({ facts }) => facts)).slice(0, MAX_FACTS),
     answer: [...answers].join(' '),
@@ -210,7 +232,7 @@ function lookUp(raw: string, match: MatchFacts, names: Names, history: Exchange[
   const main = findings.find(({ answer }) => answer) ?? findings[0];
   if (!main) {
     steps.push('Reading the full scorecard');
-    facts.push(...wholeScorecard(match));
+    facts.push(...wholeScorecard(match, question));
   }
   return {
     question,

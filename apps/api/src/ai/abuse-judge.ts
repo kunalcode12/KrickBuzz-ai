@@ -12,8 +12,8 @@ const RULES = `Fans are chatting during a live cricket match, in English, Hindi 
 Abusive: insults aimed at a person or group, threats, wishing harm, slurs, hate about religion,
 caste, gender, country or race, sexual remarks, harassment.
 Not abusive: excitement, disappointment, jokes, friendly rivalry between fans, and cricket slang such
-as "what a killer shot", "he got smashed", "destroyed that bowling", "chakka" (a six), or criticism
-of someone's play such as "terrible over from him".`;
+as "what a killer shot", "he got smashed", "destroyed that bowling", "chakka" (a six). Fans may also
+grumble about players, teams and umpires, such as "terrible over from him" or "is the umpire blind?".`;
 
 /** Decides whether a message is abusive. Returns null when no AI could be reached in time. */
 export class AbuseJudge {
@@ -63,7 +63,10 @@ export class AbuseJudge {
       signal: AbortSignal.timeout(DECISION_MS),
     });
     if (!response.ok) {
-      throw new Error(`${response.status} ${(await response.text()).slice(0, 200)}`);
+      const reason = (await response.text()).slice(0, 200);
+      // Google won't even read the worst messages. That is a verdict and not an outage.
+      if (reason.includes('Input blocked')) return 1;
+      throw new Error(`${response.status} ${reason}`);
     }
     const body = (await response.json()) as { answers?: { abusive?: { noul?: number } } };
     const probability = body.answers?.abusive?.noul;

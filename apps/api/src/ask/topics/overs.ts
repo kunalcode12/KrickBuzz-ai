@@ -97,8 +97,10 @@ export const thatOver: Topic = {
     const [innings, over] = found;
     const marks = over.balls.map((b) => b.label).join(', ');
     const wickets = over.wickets > 0 ? ` and ${plural(over.wickets, 'wicket')}` : '';
+    // Said outright, or a model may not see that over 12 is "the last over".
+    const isLast = q.over === null && over.complete ? ' That is the last completed over.' : '';
     return {
-      answer: `Over ${over.over + 1} for ${innings.batting.name}, bowled by ${over.bowler}, ${over.complete ? 'went for' : 'has gone for'} ${plural(over.runs, 'run')}${wickets}${over.complete ? '' : ' so far'}: ${marks}.`,
+      answer: `Over ${over.over + 1} for ${innings.batting.name}, bowled by ${over.bowler}, ${over.complete ? 'went for' : 'has gone for'} ${plural(over.runs, 'run')}${wickets}${over.complete ? '' : ' so far'}: ${marks}.${isLast}`,
       facts: [
         m.over(innings, over),
         ...m.balls

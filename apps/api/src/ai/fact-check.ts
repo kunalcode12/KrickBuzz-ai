@@ -1,6 +1,6 @@
 import type { Fact } from '../ask/facts';
 import { isOrdinaryWord, type Names } from '../ask/question';
-import { inventedNumbers } from './grounding';
+import { allowedNumbers, inventedNumbers, numbersIn } from './grounding';
 
 /** Capitalised words a sentence may use without them being a name we have to know. */
 const PLAIN_WORDS = new Set([
@@ -21,7 +21,26 @@ const PLAIN_WORDS = new Set([
 const OPENS_LIKE_A_NAME =
   /^(\p{Lu}\p{Ll}{2,})(?:['’]s| (?:is|was|has|had|hit|scored|made|took|bowled|leads|needs))\b/u;
 
+const STARTS_WITH_HE = /^\W*(?:(?:and|but|then|so) )?(?:he|his|she|her)\b/i;
+
 const WAYS_OUT = ['caught', 'stumped', 'lbw', 'run out', 'hit wicket'];
+
+/** What a team has in a fact: "India are 140/4", "were 133/4". A bowler's "with 3/24" is his own. */
+const TEAM_TOTAL = /\b(?:are|were|on|at) (\d+)(?:\/\d+| all out)/g;
+
+/**
+ * A total in an answer that nobody can take for the runs of one player: "81/4", "81 runs for 4
+ * wickets", "the score was 81", "India were 81", and "4 wickets for 81" in Hindi.
+ */
+const CLEARLY_A_TOTAL = new RegExp(
+  [
+    '\\p{Nd}+(?:/|(?: runs)? for (?:the loss of )?)\\p{Nd}+',
+    '\\p{Nd}+ all out',
+    '\\b(?:were|(?:score|total) (?:was|is|stood))(?: on| at)? \\p{Nd}+',
+    '\\p{Nd}+ (?:विकेट|रन) पर \\p{Nd}+',
+  ].join('|'),
+  'gu',
+);
 
 /** Models know a lot about real players. None of it belongs into an answer about this match. */
 const FROM_ELSEWHERE =
@@ -54,15 +73,21 @@ export class FactCheck {
   /** Returns why a sentence is refused, or null when everything in it is backed by a fact. */
   problemWith(sentence: string): string | null {
     const players = this.names.playersIn(sentence, false);
-    // "He has also hit five fours" is still about the player from the sentence before.
-    if (players.length > 0) this.subjects = players;
-    for (const name of [...players, ...this.names.teamsIn(sentence).map((t) => t.name)]) {
-      this.named.add(name);
+    const teams = this.names.teamsIn(sentence).map((team) => team.name);
+    // "He has also hit five fours" is still about the player from the sentence before, and "He was
+    // caught by Brar" is about both.
+    if (players.length > 0) {
+      this.subjects = STARTS_WITH_HE.test(sentence) ? [...this.subjects, ...players] : players;
     }
+    for (const name of [...players, ...teams]) this.named.add(name);
 
     const sources = this.factsForSubjects().map((f) => f.text);
     const invented = inventedNumbers(sentence, sources);
     if (invented.length > 0) return `numbers without a source: ${invented.join(', ')}`;
+
+    const isAboutTheTeam = players.length === 0 && teams.length > 0;
+    const total = isAboutTheTeam ? undefined : this.teamTotalIn(sentence);
+    if (total !== undefined) return `the team had ${total}, not the player`;
 
     const says = (text: string, words: string) => text.toLowerCase().includes(words);
     const wayOut = WAYS_OUT.find((w) => says(sentence, w) && !sources.some((s) => says(s, w)));
@@ -92,6 +117,24 @@ export class FactCheck {
         about.some((name) => this.subjects.includes(name)) ||
         !about.some((name) => this.names.isPlayer(name)),
     );
+  }
+
+  /**
+   * "He was out for 133" is wrong when the team had 133 by then, although 133 is in the facts. In a
+   * sentence about a player a total has to look like one, as in "133/4".
+   */
+  private teamTotalIn(sentence: string): number | undefined {
+    if (this.subjects.length === 0) return undefined;
+    const totals = new Set(
+      this.facts.flatMap(({ text }) => [...text.matchAll(TEAM_TOTAL)].map((m) => Number(m[1]))),
+    );
+    const own = allowedNumbers(
+      this.facts
+        .filter(({ about }) => !about.length || about.some((name) => this.subjects.includes(name)))
+        .map(({ text }) => text.replace(TEAM_TOTAL, '')),
+    );
+    const numbers = numbersIn(sentence.replace(CLEARLY_A_TOTAL, ''));
+    return numbers.find((n) => totals.has(n) && !own.has(n));
   }
 
   private unknownNameIn(sentence: string): string | undefined {

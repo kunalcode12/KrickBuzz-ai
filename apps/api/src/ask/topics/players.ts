@@ -20,6 +20,7 @@ import {
   placeIn,
   present,
   says,
+  whoHasMost,
   type Finding,
   type Topic,
 } from './topic';
@@ -47,7 +48,7 @@ function describePlayer(m: MatchFacts, q: Question, name: string): Finding {
 
   if (bat && LOST_HIS_WICKET.test(q.text) && !TOOK_SOMEONE.test(q.text)) {
     const answer = bat.dismissal
-      ? `${name} was ${howOut(bat.dismissal)}, for ${battingLine(bat)}.`
+      ? `${name} was ${howOut(bat.dismissal)}, for ${battingLine(bat)}. ${m.scoreWhenOut(name)}`
       : `${name} is not out, on ${battingLine(bat)}.`;
     return { answer, facts, card: batterCard(bat), mustName };
   }
@@ -157,6 +158,16 @@ export const topScorer: Topic = {
     };
   },
 };
+
+export const mostBallsFaced = whoHasMost({
+  step: 'Comparing the batters',
+  matches: /\bmost balls\b|\bfaced the most\b(?!.*\bdots?\b)/,
+  lines: (m, q) => allBatters(chosen(m, q, 'batting')),
+  count: (b) => b.balls,
+  inWords: (b) => `faced the most balls so far, ${b.balls}`,
+  nobodyYet: 'Nobody has faced a ball yet.',
+  fact: (m, line) => m.batter(line),
+});
 
 export const fastestScorer: Topic = {
   step: 'Comparing strike rates',

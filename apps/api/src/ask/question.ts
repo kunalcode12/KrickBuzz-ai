@@ -22,9 +22,11 @@ export interface Question {
   isFollowUp: boolean;
   /** Nothing but a name and small words, as in "And Brar?" or "How is he doing?" */
   isGeneral: boolean;
+  /** We know what every word means, unlike in "Who bowled the best yorker?" */
+  isPlain: boolean;
 }
 
-const NUMBER_WORDS = [
+export const NUMBER_WORDS = [
   'first',
   'second',
   'third',
@@ -292,6 +294,24 @@ function completed(text: string, names: Names, history: Exchange[]): Question | 
   return { ...before, text: `${kept} ${now}`, innings, isFollowUp: true };
 }
 
+/** What else the topics listen to. */
+const CRICKET_WORDS = `ball batted boundaries boundary bowl came catches centuries century conceded
+  dot dots duck ducks face faced fell fewest fifties fifty figures gave given gone got hat hit
+  hundred left lost maiden maidens man no non opened outs six slowest taken took trick tricks when
+  where whom wide wides win won
+  aakhri banaye chakke chauke diye gira gire jyada kaun kis kiska kisne kitna kitne kitni liye maare
+  mare pehla pehle sabse zyada`.split(/\s+/);
+
+const KNOWN_WORDS = new Set([
+  ...ORDINARY_WORDS,
+  ...STAND_INS,
+  ...SMALL_WORDS,
+  ...LEANING_WORDS,
+  ...NUMBER_WORDS,
+  ...CRICKET_WORDS,
+]);
+const WANTS_A_GUESS = /\b(will|would|could|should)\b/;
+
 /** `history` holds the conversation so far, oldest first. It shows who, or which over, is meant. */
 export function parseQuestion(raw: string, names: Names, history: Exchange[] = []): Question {
   const text = normalise(raw);
@@ -316,6 +336,9 @@ export function parseQuestion(raw: string, names: Names, history: Exchange[] = [
     }
   }
   const ball = exactBall?.ball ?? null;
-  const isGeneral = names.wordsAround(raw).every((word) => SMALL_WORDS.has(word));
-  return { text, ...subject, innings: inningsIn(text), over, ball, isFollowUp, isGeneral };
+  const words = names.wordsAround(raw);
+  const isGeneral = words.every((word) => SMALL_WORDS.has(word));
+  const isPlain =
+    !WANTS_A_GUESS.test(text) && words.every((word) => KNOWN_WORDS.has(word) || /^\d/.test(word));
+  return { text, ...subject, innings: inningsIn(text), over, ball, isFollowUp, isGeneral, isPlain };
 }

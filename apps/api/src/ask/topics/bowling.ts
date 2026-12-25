@@ -1,5 +1,7 @@
 import { BALLS_PER_OVER, extrasTotal, surname, type BowlerLine } from '@krikbuzz/shared';
 import { dotBalls as dotsIn, economy, figures, oversText, plural } from '../../matches/stats';
+import type { MatchFacts } from '../facts';
+import type { Question } from '../question';
 import {
   allBowlers,
   bestFirst,
@@ -12,6 +14,7 @@ import {
   placeIn,
   present,
   says,
+  whoHasMost,
   type Topic,
 } from './topic';
 
@@ -55,23 +58,28 @@ export const bestBowler: Topic = {
   },
 };
 
-export const mostOvers: Topic = {
+const amongBowlers = {
   step: 'Comparing the bowlers',
-  matches: says(
-    /\bmost overs\b|\bbowled the most\b(?!.*\b(dot|wide|maiden|no ?ball|extra|run)s?\b)/,
-  ),
-  find: (m, q) => {
-    const ranked = bestFirst(allBowlers(chosen(m, q, 'bowling')), (b) => b.legalBalls);
-    const [top] = ranked;
-    if (!top) return { answer: 'Nobody has bowled a ball yet.', facts: [] };
-    const level = ranked.filter((b) => b.legalBalls === top.legalBalls).map((b) => b.name);
-    return {
-      answer: `${list(level)} ${level.length === 1 ? 'has' : 'have'} bowled the most so far, ${oversText(top.legalBalls)}${level.length === 1 ? '' : ' each'}.`,
-      facts: ranked.slice(0, 6).map((b) => m.bowler(b)),
-      mustName: level,
-    };
-  },
+  lines: (m: MatchFacts, q: Question) => allBowlers(chosen(m, q, 'bowling')),
+  fact: (m: MatchFacts, line: BowlerLine) => m.bowler(line),
 };
+
+export const mostOvers = whoHasMost({
+  ...amongBowlers,
+  matches: /\bmost overs\b|\bbowled the most\b(?!.*\b(dot|wide|maiden|no ?ball|extra|run)s?\b)/,
+  count: (b) => b.legalBalls,
+  inWords: (b) => `bowled the most so far, ${oversText(b.legalBalls)}`,
+  nobodyYet: 'Nobody has bowled a legal ball yet.',
+});
+
+export const mostConceded = whoHasMost({
+  ...amongBowlers,
+  matches:
+    /\b(conced\w*|gave|given|giving|(gone|went|hit) for|leak\w*)\b.*\bmost runs\b|\bmost runs (conceded|given)\b|\bsabse .*\bruns? .*\bdiy[ae]\b/,
+  count: (b) => b.runs,
+  inWords: (b) => `given away the most runs so far, ${b.runs}`,
+  nobodyYet: 'Nobody has given away a run yet.',
+});
 
 export const economical: Topic = {
   step: 'Comparing the bowlers',

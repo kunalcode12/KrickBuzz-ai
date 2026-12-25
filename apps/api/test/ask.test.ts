@@ -149,6 +149,21 @@ describe('with a model', () => {
     expect(events.at(-1)).toMatchObject({ answer: REFUSAL, refused: true });
   });
 
+  it('gives its own answer when the model overlooks it in a plain question', async () => {
+    const { ask } = await start(() => 'NOT_IN_DATA');
+    const { body } = await ask('Who has scored the most runs so far?');
+    expect(body.answer).toEqual(isTopScorerAnswer(await topScorer()));
+    expect(body).toMatchObject({ refused: false, answeredBy: 'scorecard' });
+  });
+
+  it.each(['Which bowler bowled the best yorker?', 'Who will be the top scorer?'])(
+    'believes the model that the data does not answer "%s"',
+    async (question) => {
+      const { ask } = await start(() => 'NOT_IN_DATA');
+      expect((await ask(question)).body).toMatchObject({ answer: REFUSAL, refused: true });
+    },
+  );
+
   it('keeps the half it knows when the model gives up on two questions at once', async () => {
     const { stream } = await start(() => 'NOT_IN_DATA');
     const { name } = await topScorer();

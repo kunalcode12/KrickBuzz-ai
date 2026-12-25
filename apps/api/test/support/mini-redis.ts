@@ -84,7 +84,13 @@ export async function startMiniRedis() {
   }
 
   const sockets = new Set<Socket>();
+  const dropConnections = () => sockets.forEach((socket) => socket.destroy());
+  let isAway = false;
   const server = createServer((socket) => {
+    if (isAway) {
+      socket.destroy();
+      return;
+    }
     let buffer: Buffer = Buffer.alloc(0);
     let queued: [string, string[]][] | null = null;
     sockets.add(socket);
@@ -119,10 +125,16 @@ export async function startMiniRedis() {
   return {
     url: `redis://127.0.0.1:${(server.address() as AddressInfo).port}`,
     publishCount: () => published,
-    /** Drops everybody, like a Redis outage. */
-    dropConnections: () => sockets.forEach((socket) => socket.destroy()),
+    listenerCount: (channel: string) => channels.get(channel)?.size ?? 0,
+    /** Drops everybody, like a short Redis outage. */
+    dropConnections,
+    /** Hangs up on everybody who calls, until it is no longer away. */
+    setAway: (away: boolean) => {
+      isAway = away;
+      if (away) dropConnections();
+    },
     close: () => {
-      sockets.forEach((socket) => socket.destroy());
+      dropConnections();
       return new Promise<void>((resolve) => server.close(() => resolve()));
     },
   };

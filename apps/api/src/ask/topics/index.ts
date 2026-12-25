@@ -1,4 +1,4 @@
-import { bestBowler, dotBalls, economical, extras, mostOvers } from './bowling';
+import { bestBowler, dotBalls, economical, extras, mostConceded, mostOvers } from './bowling';
 import {
   atTheCrease,
   nextIn,
@@ -21,13 +21,14 @@ import {
   fastestScorer,
   firstOrLastBoundary,
   milestones,
+  mostBallsFaced,
   onePlayer,
   openers,
   topScorer,
   twoPlayers,
 } from './players';
 import type { Topic } from './topic';
-import { fallOfWickets, lastWicket, partnerships, waysOut } from './wickets';
+import { fallOfWickets, partnerships, thatWicket, waysOut } from './wickets';
 
 /** Most specific first. The first match decides the answer, later ones only add facts. */
 export const TOPICS: Topic[] = [
@@ -36,6 +37,8 @@ export const TOPICS: Topic[] = [
   partnerships,
   recentOvers,
   mostOvers,
+  mostConceded,
+  mostBallsFaced,
   firstOrLastBoundary,
   thatOver,
   phases,
@@ -47,11 +50,11 @@ export const TOPICS: Topic[] = [
   ducks,
   waysOut,
   boundaryCount,
+  thatWicket,
   fastestScorer,
   economical,
   bestBowler,
   topScorer,
-  lastWicket,
   latestBall,
   fallOfWickets,
   extras,
