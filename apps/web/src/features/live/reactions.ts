@@ -34,8 +34,10 @@ export function createReactions(queryClient: QueryClient): (message: LiveMessage
   return (message) => {
     switch (message.type) {
       case 'hello':
-        // Balls are replayed after a reconnect. Everything else has to be asked for again.
+        // Balls are replayed after a reconnect. Everything else has to be asked for again. The chat
+        // also the first time, because somebody may have written while the connection was opened.
         if (connectedBefore) refresh(CHAT_KEY[0], PREDICTIONS_KEY, LEADERBOARD_KEY);
+        else void queryClient.invalidateQueries({ queryKey: CHAT_KEY });
         connectedBefore = true;
         break;
       case 'chat':

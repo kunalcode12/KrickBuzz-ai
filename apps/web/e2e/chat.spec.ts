@@ -1,18 +1,18 @@
-import { expect, test, type Page } from '@playwright/test';
-import { bowl, signIn } from './support/fan';
+import { expect, type Page } from '@playwright/test';
+import { bowl, signIn, test } from './support/fan';
 
 const box = (page: Page) => page.getByRole('textbox', { name: 'Your message' });
 const messageWith = (page: Page, words: string) =>
   page.getByRole('listitem').filter({ hasText: words });
 
+/** All tests share one chat, so words that a test looks for later have to be new each time. */
 async function say(page: Page, words: string): Promise<void> {
   await box(page).fill(words);
   await box(page).press('Enter');
   await expect(box(page)).toHaveValue('');
 }
 
-test('messages reach other fans at once, and abuse does not', async ({ page, browser }) => {
-  const other = await (await browser.newContext()).newPage();
+test('messages reach other fans at once, and abuse does not', async ({ page, other }) => {
   await signIn(page, 'Meera');
   await Promise.all([page.goto('/chat'), other.goto('/chat')]);
 
@@ -26,6 +26,24 @@ test('messages reach other fans at once, and abuse does not', async ({ page, bro
   // It stays in the box, so it can be changed instead of typed again.
   await expect(box(page)).toHaveValue('that umpire is a bastard');
   await expect(other.getByText('bastard')).toHaveCount(0);
+});
+
+test('what is written while a fan is still connecting is not lost', async ({ page, other }) => {
+  let connect: (() => void) | undefined;
+  await other.routeWebSocket(/\/ws\?/, (socket) => {
+    connect = () => void socket.connectToServer();
+  });
+  await signIn(page, 'Arjun');
+  const loaded = other.waitForResponse(/\/api\/matches\/demo\/chat$/);
+  await Promise.all([page.goto('/chat'), other.goto('/chat'), loaded]);
+  await expect.poll(() => connect).toBeDefined();
+
+  const words = `Anybody there? ${Date.now()}`;
+  await say(page, words);
+  await expect(messageWith(page, words)).toBeVisible();
+  await expect(other.getByText(words)).toHaveCount(0);
+  connect!();
+  await expect(other.getByText(words)).toBeVisible();
 });
 
 test('five messages in ten seconds is the limit', async ({ page }) => {
@@ -43,8 +61,7 @@ test('five messages in ten seconds is the limit', async ({ page }) => {
   await expect(box(page)).toHaveValue('One too many');
 });
 
-test('fans answer each other and react to what was said', async ({ page, browser }) => {
-  const other = await (await browser.newContext()).newPage();
+test('fans answer each other and react to what was said', async ({ page, other }) => {
   await Promise.all([signIn(page, 'Nikhil'), signIn(other, 'Farah')]);
   await Promise.all([page.goto('/chat'), other.goto('/chat')]);
   const claim = `Best final ever ${Date.now()}`;
@@ -58,19 +75,21 @@ test('fans answer each other and react to what was said', async ({ page, browser
 
   await messageWith(page, claim).getByText(claim).tap();
   await options.getByRole('button', { name: 'Reply' }).click();
-  await say(page, 'Not even close');
-  await expect(messageWith(other, 'Not even close')).toContainText(claim);
+  const answer = `Not even close ${Date.now()}`;
+  await say(page, answer);
+  await expect(messageWith(other, answer)).toContainText(claim);
 });
 
 test('the third umpire checks what a fan claims', async ({ page }) => {
-  await signIn(page, 'Tara');
+  const name = `Tara ${Date.now() % 100_000}`;
+  await signIn(page, name);
   await page.goto('/chat');
   await say(page, '@ai Kohli has scored 20000 runs in the IPL');
   // Without the key of an AI there is no verdict, but the numbers are there for everyone to see.
-  const answer = messageWith(page, 'The books say');
+  const answer = messageWith(page, `In answer to ${name}`);
+  await expect(answer).toContainText('The books say');
   await expect(answer).toContainText('Umpire’s call');
   await expect(answer).toContainText('Virat Kohli');
-  await expect(answer).toContainText('In answer to Tara');
 });
 
 /** Answers in place of KLIPY, so no test ever asks the real one. */
@@ -98,8 +117,7 @@ async function pretendGifs(page: Page): Promise<string[]> {
   return searches;
 }
 
-test('a GIF is found, sent and seen by others', async ({ page, browser }) => {
-  const other = await (await browser.newContext()).newPage();
+test('a GIF is found, sent and seen by others', async ({ page, other }) => {
   await signIn(page, 'Ishaan');
   await signIn(other, 'Diya');
   const [searches] = await Promise.all([pretendGifs(page), pretendGifs(other)]);
@@ -107,14 +125,14 @@ test('a GIF is found, sent and seen by others', async ({ page, browser }) => {
 
   await page.getByRole('button', { name: 'Add a GIF, a sticker or a ball' }).click();
   await expect(page.getByRole('img', { name: 'First for cricket', exact: true })).toBeVisible();
-  await page.getByRole('searchbox', { name: 'Search for a GIF on KLIPY' }).fill('dance');
-  await page.getByRole('button', { name: 'Second for cricket dance' }).click();
-  expect(searches).toEqual(['cricket', 'cricket dance']);
+  const dance = `dance ${Date.now()}`;
+  await page.getByRole('searchbox', { name: 'Search for a GIF on KLIPY' }).fill(dance);
+  await page.getByRole('button', { name: `Second for cricket ${dance}` }).click();
+  expect(searches).toEqual(['cricket', `cricket ${dance}`]);
 
-  const gif = other.getByRole('listitem').getByRole('img', { name: 'Second for cricket dance' });
+  const gif = other.getByRole('listitem').getByRole('img', { name: `Second for cricket ${dance}` });
   await expect(gif).toBeVisible();
   expect(await gif.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-  await other.context().close();
 });
 
 test('stickers and balls go along with a message', async ({ page, request }) => {
@@ -126,13 +144,13 @@ test('stickers and balls go along with a message', async ({ page, request }) => 
   await page.getByRole('button', { name: 'Howzat' }).click();
   await expect(page.getByRole('img', { name: 'Howzat' }).last()).toBeVisible();
 
-  // Straight from the commentary to the chat.
+  // Straight from the commentary to the chat. With the keyboard, because the list moves with every ball.
   await page.goto('/');
   await bowl(request, 'six');
   await page
     .getByRole('button', { name: /^Talk about it in the chat: Six/ })
     .first()
-    .click();
+    .press('Enter');
   await expect(page.getByRole('button', { name: 'Remove the ball' })).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

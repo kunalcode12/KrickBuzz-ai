@@ -1,9 +1,8 @@
 import { currentInnings, formatOvers } from '@krikbuzz/shared';
-import { expect, test } from '@playwright/test';
-import { bowl, liveMatch, oversOnScreen, scoreboard } from './support/fan';
+import { expect } from '@playwright/test';
+import { bowl, liveMatch, oversOnScreen, scoreboard, test } from './support/fan';
 
-test('the score moves by itself, and every fan sees the same one', async ({ page, browser }) => {
-  const other = await (await browser.newContext()).newPage();
+test('the score moves by itself, and every fan sees the same one', async ({ page, other }) => {
   await Promise.all([page.goto('/'), other.goto('/')]);
   await expect(scoreboard(page)).toContainText('Live');
 
@@ -20,11 +19,15 @@ test('the score moves by itself, and every fan sees the same one', async ({ page
 test('a wicket takes over the scoreboard', async ({ page, request }) => {
   await page.goto('/');
   await expect(scoreboard(page)).toContainText('Live');
+  const stumps = scoreboard(page).locator('.stroke-coral');
+  // Screen readers can't see the animation, so they get a sentence instead.
+  const sentence = page.getByRole('status').filter({ hasText: /^Wicket\. / });
+  // The next ball clears both away again, so this has to look often.
+  const often = { intervals: [100] };
   await Promise.all([
     bowl(request, 'wicket'),
-    expect(scoreboard(page).locator('.stroke-coral')).toBeVisible(),
-    // Screen readers can't see the animation, so they get a sentence instead.
-    expect(page.getByRole('status').filter({ hasText: /^Wicket\. / })).toBeAttached(),
+    expect.poll(() => stumps.isVisible(), often).toBe(true),
+    expect.poll(() => sentence.count(), often).toBe(1),
   ]);
 });
 

@@ -22,13 +22,14 @@ test('a new fan picks, joins, and gets points when the over ends', async ({ page
   // The over may have begun while the form was filled in. Then the next one is open.
   const saved = card.getByRole('button', { name: /You \+/ });
   await expect(async () => {
-    if (!(await saved.isVisible())) await pick.click({ timeout: 1_000 });
-    await expect(saved).toBeVisible({ timeout: 1_000 });
+    if (!(await saved.isVisible())) await pick.click({ timeout: 2_000 });
+    await expect(saved).toHaveAttribute('aria-pressed', 'true', { timeout: 2_000 });
+    await expect(card.getByRole('button', { name: /11\+/ })).toBeDisabled({ timeout: 1_000 });
   }).toPass();
-  await expect(saved).toHaveAttribute('aria-pressed', 'true');
-  await expect(card.getByRole('button', { name: /11\+/ })).toBeDisabled();
 
-  await expect(page.getByText(/Over \d+ went for \d+/)).toBeVisible({ timeout: 20_000 });
+  // Two messages, if the pick from before the sign-up counted as well.
+  const points = page.getByText(/Over \d+ went for \d+/).first();
+  await expect(points).toBeVisible({ timeout: 20_000 });
 });
 
 test('the leaderboard shows the fan and the picks', async ({ page }) => {

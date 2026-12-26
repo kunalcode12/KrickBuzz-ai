@@ -1,15 +1,17 @@
-# How it works
+# Architecture
 
 This page follows a ball from the simulator to a fan's phone, and then explains the parts around it.
-Every endpoint and message is in the [API reference](API.md).
+Three sections give the short version: the [diagram](#architecture-diagram), the
+[data model](#data-model) and the [trade-offs](#trade-offs). Every endpoint and message is in the
+[API reference](docs/API.md).
 
-- [The big picture](#the-big-picture)
+- [Architecture diagram](#architecture-diagram)
 - [The journey of one ball](#the-journey-of-one-ball)
 - [When a phone loses its signal](#when-a-phone-loses-its-signal)
 - [Real matches](#real-matches)
 - [The stadium](#the-stadium)
 - [The commentators](#the-commentators)
-- [The data](#the-data)
+- [Data model](#data-model)
 - [Predictions](#predictions)
 - [Chat, emoji and photos](#chat-emoji-and-photos)
 - [AI](#ai)
@@ -19,9 +21,9 @@ Every endpoint and message is in the [API reference](API.md).
 - [Security](#security)
 - [How fast it is](#how-fast-it-is)
 - [What breaks first with 100,000 fans](#what-breaks-first-with-100000-fans)
-- [Why it is built this way](#why-it-is-built-this-way)
+- [Trade-offs](#trade-offs)
 
-## The big picture
+## Architecture diagram
 
 ```mermaid
 flowchart LR
@@ -63,10 +65,10 @@ cost the database no more than one.
 - **Postgres is the truth.** A ball counts once it is saved there.
 - **Redis only holds what may get lost:** messages between servers, and counters for the rate
   limits. If it disappears, the match goes on.
-- **The scoring rules are in [packages/shared](../packages/shared/src/cricket).** Server and website
+- **The scoring rules are in [packages/shared](packages/shared/src/cricket).** Server and website
   run the same code, so a ball is a message of 0.6 kB and every phone keeps its own scorecard.
 
-[container.ts](../apps/api/src/container.ts) creates all the parts and connects them, which makes it
+[container.ts](apps/api/src/container.ts) creates all the parts and connects them, which makes it
 a good first file to read.
 
 ## The journey of one ball
@@ -89,7 +91,7 @@ sequenceDiagram
   M->>F: Swap the line, about 3 seconds later
 ```
 
-1. The [simulator](../apps/api/src/simulator/engine.ts) decides what happens. The odds depend on how
+1. The [simulator](apps/api/src/simulator/engine.ts) decides what happens. The odds depend on how
    good both players were in their real T20 matches, on how long the batter has been in, and on the
    state of the game.
 2. One transaction saves the ball and moves the match forward. If it was the last ball of an over, it
@@ -131,16 +133,18 @@ sequenceDiagram
   from its first ball instead. The server says so with a `resync` message.
 - **On the phone.** A ball it already has is ignored. If a number is missing, it loads the whole match
   again. Balls that are caught up on change the score without any animation or voice.
+- **Everything else.** The website loads the chat again each time the connection opens, so a message
+  written in between is not lost. After a reconnect it also loads the predictions and the leaderboard.
 
-The code is in [hub.ts](../apps/api/src/realtime/hub.ts) and
-[connection.ts](../apps/web/src/features/live/connection.ts).
-[live.test.ts](../apps/api/test/live.test.ts) cuts fans off while balls are being bowled and checks
+The code is in [hub.ts](apps/api/src/realtime/hub.ts) and
+[connection.ts](apps/web/src/features/live/connection.ts).
+[live.test.ts](apps/api/test/live.test.ts) cuts fans off while balls are being bowled and checks
 that each of them ends up with every ball exactly once.
 
 ## Real matches
 
 **Where they come from.** [Cricsheet](https://cricsheet.org) publishes ball-by-ball records of real
-matches. [import.mjs](../tools/classics/import.mjs) turns 17 of them into small files, 54 kB in
+matches. [import.mjs](tools/classics/import.mjs) turns 17 of them into small files, 54 kB in
 total, which are part of the server. It also works out how good each player is, and counts the career
 numbers of 238 players, the leaders of every table and the winner of every final. Nothing has to be
 fetched while a match is on.
@@ -159,21 +163,21 @@ once and kept, and never for two matches at a time. A hundred fans who open repl
 next live ball.
 
 **What the records don't say.** They tell who scored how many, and not where the ball pitched or which
-shot was played. [scorebook.ts](../apps/api/src/classics/scorebook.ts) fills that in to fit the result.
+shot was played. [scorebook.ts](apps/api/src/classics/scorebook.ts) fills that in to fit the result.
 
 ## The stadium
 
 The stadium is another way to look at the same balls. The server doesn't know that it exists, so it
 adds no traffic and no work there.
 
-1. [plan.ts](../apps/web/src/features/stadium/plan.ts) turns a ball into a plan: where it pitches,
+1. [plan.ts](apps/web/src/features/stadium/plan.ts) turns a ball into a plan: where it pitches,
    where it is hit, who runs after it, when the stumps fall.
-2. [players.ts](../apps/web/src/features/stadium/players.ts) says where everybody is at any moment of
+2. [players.ts](apps/web/src/features/stadium/players.ts) says where everybody is at any moment of
    that plan. Nothing is drawn in these two, so tests can check that every six clears the rope, every
    catch ends in a pair of hands, and nobody ever jumps from one place to another.
-3. [scene.ts](../apps/web/src/features/stadium/scene.ts) draws it with three.js, from the TV camera,
+3. [scene.ts](apps/web/src/features/stadium/scene.ts) draws it with three.js, from the TV camera,
    from a seat in the fifth row, or from above.
-4. [sound.ts](../apps/web/src/features/stadium/sound.ts) makes the crowd and the crack of the bat out
+4. [sound.ts](apps/web/src/features/stadium/sound.ts) makes the crowd and the crack of the bat out
    of noise and a few tones. There is no sound file to load.
 
 **The score waits for the ball.** A scoreboard that knows about a six before it is hit would spoil it.
@@ -199,7 +203,7 @@ sources for that:
 Both follow the same rules, so even Toofan Bhai can't shout about a six that was a four. His face, the
 stickers and the voice that reads the line out loud all depend on what kind of ball it was.
 
-## The data
+## Data model
 
 ```mermaid
 erDiagram
@@ -284,7 +288,7 @@ number of the last ball, the over that has begun, and the server that is allowed
 depends on the order of things goes through it.
 
 The scorecard is not stored anywhere. It is the balls, added up by
-[scoring.ts](../packages/shared/src/cricket/scoring.ts), so the two can't disagree. Each ball also
+[scoring.ts](packages/shared/src/cricket/scoring.ts), so the two can't disagree. Each ball also
 keeps the total after it, which lets anyone read a single ball without its past.
 
 The balls of the newest 2,000 games are kept, which is about two weeks. They need up to 290 MB of the
@@ -326,7 +330,7 @@ ask for it twice.
 
 ### Three providers behind one door
 
-Every request to a chat model goes through [gateway.ts](../apps/api/src/ai/gateway.ts).
+Every request to a chat model goes through [gateway.ts](apps/api/src/ai/gateway.ts).
 
 | Used for               | Order                                 | Why                               |
 | ---------------------- | ------------------------------------- | --------------------------------- |
@@ -364,7 +368,7 @@ flowchart TD
 
 Most apps would search for similar text here and hand it to a model. For a scorecard that is the
 wrong tool: "who is the top scorer?" needs the highest number, and no text is similar to that. So the
-search is made of 40 [topics](../apps/api/src/ask/topics), such as the top scorer, a partnership or
+search is made of 40 [topics](apps/api/src/ask/topics), such as the top scorer, a partnership or
 the runs needed. Each one recognises its questions, works out the answer from the live scorecard, and
 adds the facts behind it. This also means that the data is never older than the last ball.
 
@@ -378,11 +382,11 @@ suggestion after the same ball, one answer serves them all.
 ### The third umpire
 
 Somebody claims in the chat that Dhoni has the most stumpings, and somebody else replies with `@ai`.
-The [third umpire](../apps/api/src/chat/third-umpire.ts) works like "Ask the match", with more books
+The [third umpire](apps/api/src/chat/third-umpire.ts) works like "Ask the match", with more books
 on the shelf:
 
 1. Code collects the facts that belong to the claim: from the live scorecard, from the career numbers,
-   the tables and the finals in the [record books](../apps/api/src/classics/record-book.ts), and from
+   the tables and the finals in the [record books](apps/api/src/classics/record-book.ts), and from
    the laws of T20. If there are none, the answer is an honest "I can't settle that one".
 2. A model reads the claim and the facts, and answers with a verdict and one or two sentences.
 3. Code checks the answer, as described below. If anything is off, the fan gets the best of the facts
@@ -423,7 +427,7 @@ Some of these checks exist because real models got it wrong while this was built
 **Commentary.** Every ball arrives with an instant line, made from its data. While somebody is
 watching, the balls are also sent to a model, three at a time to save requests, and a wicket or a six
 at once. Its lines are checked one by one in
-[line-check.ts](../apps/api/src/commentary/line-check.ts), and a line that fails is simply not used.
+[line-check.ts](apps/api/src/commentary/line-check.ts), and a line that fails is simply not used.
 
 **Stories.** When an innings ends, a story made from the scorecard is there immediately. An AI
 version replaces it once it has passed the same checks as an answer.
@@ -452,7 +456,7 @@ bowling, that server takes over.
 A single server publishes nothing. The free Redis plan counts every command, and a ball every 2.5
 seconds would add up to a million a month.
 
-[cluster.test.ts](../apps/api/test/cluster.test.ts) runs several servers at once, stops the one that
+[cluster.test.ts](apps/api/test/cluster.test.ts) runs several servers at once, stops the one that
 is bowling, and lets messages go missing.
 
 ## When something breaks
@@ -485,13 +489,13 @@ jumping.
 laptop becomes a match centre, with the match, the charts, the predictions and the chat side by side.
 Both are built from the same parts.
 
-**One connection for the whole app.** [live-session.ts](../apps/web/src/features/live/live-session.ts)
+**One connection for the whole app.** [live-session.ts](apps/web/src/features/live/live-session.ts)
 loads the match once and then follows the socket. Every screen reads from the same store, so the
 score is there at once when you move between them. When all fans have to load something at the same
 moment, such as the list of games when one has ended, each browser waits a random part of 2.5
 seconds first.
 
-**It works offline.** The [service worker](../apps/web/public/sw.js) keeps the app, and the scorecard
+**It works offline.** The [service worker](apps/web/public/sw.js) keeps the app, and the scorecard
 is saved after every over. Without a connection the app opens with the last saved score and says how
 old it is.
 
@@ -572,7 +576,7 @@ get closer to a phone, it still draws 74.
 play that was speeded up, the server had as much data in memory as after the third one.
 
 You can measure any server yourself with `npm run live-check`, as shown in the
-[README](../README.md#tests).
+[README](README.md#tests).
 
 ## What breaks first with 100,000 fans
 
@@ -603,19 +607,26 @@ After that, in this order:
 Saving the balls is not on this list. It stays at one transaction every 2.5 seconds, for one fan or
 for a million.
 
-## Why it is built this way
+## Trade-offs
 
-| Choice                                                       | Reason                                                                                                                                                       |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| One process for the API, the socket and the simulator        | They all need the live match, and this way it is in memory for all of them. More load means more copies of the same process                                  |
-| The right to bowl is a row in Postgres, not in Redis         | The same row hands out the ball numbers, so the check and the save are one step. With a lock kept elsewhere, two servers could both believe it is their turn |
-| A ball is sent, not the whole scorecard                      | It is 0.6 kB instead of 50. The price is that both sides must score alike, so they share the code                                                            |
-| Facts are worked out in code instead of a vector search      | A scorecard is small, exact and changes every 2.5 seconds                                                                                                    |
-| AI comes after the ball, never before it                     | A slow model would otherwise hold up the match                                                                                                               |
-| One live match for everybody, and replays for each fan alone | With a room for every match, the chat, the leaderboard and the free plans would be shared out between them. A replay needs no server, so it can be private   |
-| Real players, but a new result in the live match             | A real match is over after 240 balls, and this one must never end. The app always says that it is played again, so nobody takes the score for news           |
-| The records are files in the project and not a service       | A replay can't fail because of somebody else, and tests check them against the real results                                                                  |
-| The stadium is worked out from the ball, in the browser      | The server would otherwise have to send positions many times a second to every fan                                                                           |
-| The commentators are characters made for this app            | The name, the face and the voice of a real commentator belong to them                                                                                        |
-| Server, database and Redis are all in Singapore              | It is the Render region closest to India. A ball takes four trips to the database, so they matter more than the one trip to the fan                          |
-| Without settings, Postgres runs inside the API               | The project starts with two commands, and the tests use a real Postgres instead of a stand-in                                                                |
+Every choice here has a price. These are the ones that shaped the project.
+
+| Decision                                                       | What it gives us                                                                                                                                             | What it costs                                                                                                                                        |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One process for the API, the socket and the simulator          | They all need the live match, and this way it is in memory for all of them. More load means more copies of the same process                                  | They can't be scaled one by one, and heavy work competes with the next ball. So it is held back: two password hashes at a time, one replay at a time |
+| A ball is saved first and sent second                          | Nobody ever sees a ball that a crash could take back                                                                                                         | Every ball waits for four trips to the database, and if the database is down, the match waits too                                                    |
+| The right to bowl is a row in Postgres, not in Redis           | The same row hands out the ball numbers, so the check and the save are one step. With a lock kept elsewhere, two servers could both believe it is their turn | When the bowling server dies, the match stands still for 5 to 6 seconds, until its lease has run out                                                 |
+| A ball is sent, not the whole scorecard                        | It is 0.6 kB instead of 50                                                                                                                                   | Both sides must score alike, so they share the code. Another client would have to do the sums itself, or read the total that comes with each ball    |
+| Redis messages are not repeated when one gets lost             | Passing a ball on is one command, with nothing to store and nothing to confirm                                                                               | A gap is only noticed with the next ball. Then the missing ones are read from Postgres                                                               |
+| Facts are worked out in code instead of a vector search        | The numbers are exact and never older than the last ball                                                                                                     | Every kind of question needs its own code. What none of the 40 topics knows is left to a model, or gets an honest no                                 |
+| AI comes after the ball, never before it                       | A slow model can't hold up the match                                                                                                                         | The line on the screen changes about three seconds later                                                                                             |
+| Answers are checked sentence by sentence before they are shown | An invented number does not reach a fan                                                                                                                      | Now and then a good sentence is refused as well, and the fan gets the plainer worked-out answer                                                      |
+| Three free AI plans instead of one paid model                  | No bill, and no single provider to depend on                                                                                                                 | About 1,350 requests a day, and three sets of habits to deal with                                                                                    |
+| Bearer tokens in the browser's storage, not cookies            | The contract asks for them, and the website and the API are on different domains                                                                             | A foreign script could read the token, so the website only runs scripts of its own                                                                   |
+| One live match for everybody, and replays for each fan alone   | With a room for every match, the chat, the leaderboard and the free plans would be shared out between them. A replay needs no server, so it can be private   | Nobody can choose which match is live, and a replay has no company                                                                                   |
+| Real players, but a new result in the live match               | A real match is over after 240 balls, and this one must never end                                                                                            | It has to be explained. The app always says that the match is played again, so nobody takes the score for news                                       |
+| The records are files in the project and not a service         | A replay can't fail because of somebody else, and tests check them against the real results                                                                  | A new match needs an import and a new version of the server                                                                                          |
+| The stadium is worked out from the ball, in the browser        | The server doesn't have to send positions many times a second to every fan                                                                                   | Where the fielders run is a good guess and not a recording, and the device needs 3D graphics                                                         |
+| The commentators are characters made for this app              | The name, the face and the voice of a real commentator belong to them                                                                                        | Fans don't hear the voices they know from television                                                                                                 |
+| Server, database and Redis are all in Singapore                | It is the Render region closest to India. A ball takes four trips to the database, so they matter more than the one trip to the fan                          | India is about 90 ms away, and everything depends on one city                                                                                        |
+| Without settings, Postgres runs inside the API                 | The project starts with two commands, and the tests use a real Postgres instead of a stand-in                                                                | It has a single connection, so CI runs the same tests again on a real server                                                                         |

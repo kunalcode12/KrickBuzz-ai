@@ -1,7 +1,7 @@
-import { expect, test } from '@playwright/test';
-import { signIn } from './support/fan';
+import { expect } from '@playwright/test';
+import { signIn, test } from './support/fan';
 
-test('a photo is cut to size, and everybody sees it in the chat', async ({ page, browser }) => {
+test('a photo is cut to size, and everybody sees it in the chat', async ({ page, other }) => {
   await signIn(page, 'Asha');
   await page.goto('/profile');
   // Any picture will do, so this one is of the page itself.
@@ -15,7 +15,6 @@ test('a photo is cut to size, and everybody sees it in the chat', async ({ page,
   await expect(page.getByText('Looking good!')).toBeVisible();
   await expect(sheet).toBeHidden();
 
-  const other = await (await browser.newContext()).newPage();
   await Promise.all([page.goto('/chat'), other.goto('/chat')]);
   const words = `New photo ${Date.now()}`;
   await page.getByRole('textbox', { name: 'Your message' }).fill(words);
