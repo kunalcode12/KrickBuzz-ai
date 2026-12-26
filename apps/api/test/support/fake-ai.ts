@@ -13,6 +13,8 @@ export type AiReply =
   | string
   | { status: number; retryAfter?: number }
   | { say: string; thenBreak: true }
+  /** Ends the text too early: without a word about it, or because it got too long. */
+  | { say: string; cutOff: 'silently' | 'length' }
   | { silence: true };
 
 /** A server that speaks the OpenAI streaming format and does whatever a test tells it to. */
@@ -41,8 +43,11 @@ export async function startFakeAi(reply: (call: AiCall) => AiReply) {
         const content = text.slice(i, i + 7);
         res.write(`data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`);
       }
-      if (typeof answer === 'object') setTimeout(() => res.destroy(), 20);
-      else res.end('data: [DONE]\n\n');
+      const ending = (reason: string) =>
+        `data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: reason }] })}\n\ndata: [DONE]\n\n`;
+      if (typeof answer === 'string') res.end(ending('stop'));
+      else if ('thenBreak' in answer) setTimeout(() => res.destroy(), 20);
+      else res.end(answer.cutOff === 'length' ? ending('length') : undefined);
     });
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));

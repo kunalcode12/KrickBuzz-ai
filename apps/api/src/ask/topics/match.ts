@@ -165,7 +165,7 @@ export const scoringRate: Topic = {
 export const atTheCrease: Topic = {
   step: 'Seeing who is in the middle',
   matches: says(
-    /\b(at the crease|(batting|bowling|playing) (right )?now|currently (batting|bowling|in)|who( is|s| are)? (batting|bowling|in)|on strike|striker|at bat|in the middle|current (batters?|batsm[ae]n|bowler)|kaun khel)\b/,
+    /\b(at the crease|(batting|bowling|playing) (right )?now|currently (batting|bowling|in)|who( is|s| are)? (batting|bowling|in)|on strike|striker|at bat|in the middle|current (batters?|batsm[ae]n|bowler)|kaun (khel|batting|bowling))\b/,
   ),
   find: (m) => {
     const facts = m.atTheCrease();

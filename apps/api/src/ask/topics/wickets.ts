@@ -1,4 +1,10 @@
-import { surname, WICKETS_PER_SIDE, type Ball, type WicketKind } from '@krikbuzz/shared';
+import {
+  surname,
+  WICKETS_PER_SIDE,
+  type Ball,
+  type InningsState,
+  type WicketKind,
+} from '@krikbuzz/shared';
 import { biggestPartnership, howOut, oversText, plural } from '../../matches/stats';
 import { NUMBER_WORDS } from '../question';
 import {
@@ -14,34 +20,73 @@ import {
   type Topic,
 } from './topic';
 
+/** Every stand of these innings, in the order they were batted. */
+const standsIn = (played: InningsState[]) =>
+  played.flatMap((innings) =>
+    innings.partnerships.map((stand) => ({
+      ...stand,
+      innings,
+      isOpen: !innings.closed && stand === innings.partnerships.at(-1),
+    })),
+  );
+
 export const partnerships: Topic = {
   step: 'Looking at the partnerships',
   matches: says(/\b(partnerships?|stands?|partners?|together|pair|batting with)\b/),
   find: (m, q) => {
-    const innings = one(m, q);
-    if (!innings) return notYet(q);
-    const biggest = biggestPartnership(innings);
-    const wantsFirst = /\b(opening|first wicket)\b/.test(q.text);
-    const wantsBiggest =
-      !wantsFirst && (/\b(biggest|best|highest|largest|top|most)\b/.test(q.text) || innings.closed);
-    const current = innings.partnerships.at(-1)!;
-    const wanted = wantsFirst ? innings.partnerships[0]! : wantsBiggest ? biggest : current;
-    const { batters, runs, balls } = wanted;
+    const played = chosen(m, q, 'batting');
+    if (played.length === 0) return notYet(q);
+    const facts = played.flatMap((innings) => m.partnerships(innings));
+    const stands = standsIn(played).filter((s) => q.players.every((p) => s.batters.includes(p)));
+    const latest = stands.at(-1);
+    if (!latest) {
+      const never = q.players.length === 1 ? 'has not batted' : 'have not batted together';
+      return { answer: `${list(q.players)} ${never} in this match so far.`, facts };
+    }
+
+    // The second partnership is the one for the second wicket.
+    const number = /\bopening\b/.test(q.text)
+      ? 1
+      : numberOf(q.text.replace(/\b(partnership|stand)\b/, 'wicket'));
+    const saysBiggest = /\b(biggest|best|highest|largest|longest|top|most|sabse)\b/.test(q.text);
+    const isCurrent = !number && !saysBiggest && latest.isOpen;
+    // The biggest one may have been in the innings before, and so may "the fifth-wicket stand".
+    const wanted = number
+      ? stands.findLast((s) => s.wicket === number)
+      : isCurrent
+        ? latest
+        : bestFirst(stands, (s) => s.runs)[0];
+    if (!wanted) return { answer: 'There has been no such stand in this match so far.', facts };
+
+    const { batters, innings, isOpen } = wanted;
+    const team = innings.batting.name;
     const names = batters.join(' and ');
-    const stand = `${runs} off ${plural(balls, 'ball')}`;
-    const answer = wantsFirst
-      ? `The opening stand for ${innings.batting.name}${wanted === current && !innings.closed ? ' is' : ' was'} ${stand}, between ${names}.`
-      : wantsBiggest
-        ? `The biggest stand for ${innings.batting.name} is ${stand}, between ${names}.`
-        : `${names} have put on ${stand} so far. The biggest stand of the innings is ${biggest.runs}.`;
+    const size = `${wanted.runs} off ${plural(wanted.balls, 'ball')}`;
+    const answer = (): string => {
+      if (number) {
+        const kind = number === 1 ? 'opening' : `${NUMBER_WORDS[number - 1]}-wicket`;
+        return `The ${kind} stand for ${team} ${isOpen ? 'is' : 'was'} ${size}, between ${names}.`;
+      }
+      if (isCurrent) {
+        const { runs } = biggestPartnership(innings);
+        return `${names} have put on ${size} so far. The biggest stand of the innings is ${runs}.`;
+      }
+      if (q.players.length > 1) return `${names} put on ${size} for ${team}.`;
+      if (q.players[0]) {
+        return `The biggest stand with ${q.players[0]} is ${size}, between ${names} for ${team}.`;
+      }
+      return played.length > 1 || (!q.innings && q.teams.length !== 1)
+        ? `The biggest stand of the match so far is ${size}, between ${names} for ${team}.`
+        : `The biggest stand for ${team} is ${size}, between ${names}.`;
+    };
     return {
-      answer,
-      facts: m.partnerships(innings),
+      answer: answer(),
+      facts,
       mustName: batters,
       card: {
         kind: 'bars',
         title: `Partnerships, ${innings.batting.code}`,
-        value: String(runs),
+        value: String(wanted.runs),
         items: bestFirst(innings.partnerships, (p) => p.runs)
           .slice(0, 5)
           .map((p) => ({ label: p.batters.map(surname).join(' & '), value: p.runs })),
@@ -66,7 +111,7 @@ const WHO_TOOK_IT = /\b(took|taken|takes?|claimed|got (the|that)|bowlers?)\b/;
 
 /** 3 for "the third wicket". Null when a question gives no number. */
 function numberOf(text: string): number | null {
-  const found = NUMBERED.exec(text.replace(/\bpehl[aei]( kaun)?\b/, 'first'));
+  const found = NUMBERED.exec(text);
   const word = found?.[1] ?? found?.[2];
   return word ? NUMBER_WORDS.indexOf(word) + 1 || parseInt(word) : null;
 }

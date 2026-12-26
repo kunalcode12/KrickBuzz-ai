@@ -126,8 +126,11 @@ const USUAL_TOPICS = [topScorer, bestBowler, partnerships, thatOver];
  */
 function wholeScorecard(m: MatchFacts, q: Question): Fact[] {
   const latestFirst = [...m.state.innings].reverse();
-  const usual = USUAL_TOPICS.flatMap((topic) => {
-    const finding = topic.find(m, q);
+  const usual = [
+    ...USUAL_TOPICS.map((topic) => topic.find(m, q)),
+    // The topic itself only speaks of the pair that is batting now.
+    partnerships.find(m, { ...q, text: 'biggest' }),
+  ].flatMap((finding) => {
     if (!finding?.answer || finding.facts.length === 0) return [];
     return [{ about: finding.mustName ?? [], text: finding.answer }];
   });

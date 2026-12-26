@@ -71,15 +71,15 @@ describe('answers worked out by hand, first innings', () => {
     ['Has Kabir Solanki batted?', 'Kabir Solanki has not batted or bowled in this match so far.'],
     [
       'What happened in over 2?',
-      'Over 2 for Kochi Krakens, bowled by Tanmay Vyas, went for 17 runs and 1 wicket: W, 6, 6, 0, 1, 4.',
+      'Over 2 of the Kochi Krakens innings, bowled by Tanmay Vyas, went for 17 runs and 1 wicket: W, 6, 6, 0, 1, 4.',
     ],
     [
       'tell me about the 4th over',
-      'Over 4 for Kochi Krakens, bowled by Rudra Gehlot, went for 10 runs: wd, 1, nb, 2, 0, 4, 1, 0.',
+      'Over 4 of the Kochi Krakens innings, bowled by Rudra Gehlot, went for 10 runs: wd, 1, nb, 2, 0, 4, 1, 0.',
     ],
     [
       'How was the last over?',
-      'Over 4 for Kochi Krakens, bowled by Rudra Gehlot, went for 10 runs: wd, 1, nb, 2, 0, 4, 1, 0. That is the last completed over.',
+      'Over 4 of the Kochi Krakens innings, bowled by Rudra Gehlot, went for 10 runs: wd, 1, nb, 2, 0, 4, 1, 0. That is the last completed over.',
     ],
     ['What happened in over 15?', 'Over 15 has not been bowled yet.'],
     [
@@ -272,10 +272,19 @@ describe('a question the code does not understand', () => {
       ),
     );
     expect(facts).toContainEqual(
-      expect.stringMatching(/^Over 1 for Jaipur Jackals.* That is the last completed over\.$/),
+      expect.stringMatching(
+        /^Over 1 of the Jaipur Jackals innings.* That is the last completed over\.$/,
+      ),
     );
     expect(facts).toContainEqual(expect.stringContaining('Rohan Varkey is the top scorer with 20'));
     expect(facts).toContainEqual(expect.stringContaining('Lakshya Saini has been the best bowler'));
+  });
+
+  it('tells the model about the biggest stand too, not only about the pair at the crease', () => {
+    const facts = ask('सबसे बड़ी साझेदारी किसकी थी?').facts.map(({ text }) => text);
+    expect(facts).toContain(
+      'The biggest stand of the match so far is 27 off 19 balls, between Aarav Menon and Rohan Varkey for Kochi Krakens.',
+    );
   });
 
   it('says so about the half of a question it does not understand', () => {
@@ -284,6 +293,46 @@ describe('a question the code does not understand', () => {
       /^Rohan Varkey is the top scorer .* The rest is not in this match’s data/,
     );
     expect(recognised).toBe(false);
+  });
+});
+
+describe('Hindi in English letters', () => {
+  const ask = asker(CHASE);
+
+  it.each([
+    ['sabse badi partnership kiski thi?', 'What is the biggest partnership?'],
+    ['sabse lambi saajhedari?', 'What is the longest partnership?'],
+    ['pehli partnership kitni thi?', 'How big was the first partnership?'],
+    ['pehli wicket ki partnership?', 'What was the opening stand?'],
+    ['sabse mehnga over kaun sa tha?', 'What was the most expensive over?'],
+    ['sabse sasta over?', 'What was the cheapest over?'],
+    ['sabse kam run kisne diye?', 'Who has conceded the fewest runs?'],
+    ['sabse jyada run kisne diye?', 'Who has conceded the most runs?'],
+    ['sabse kanjoos gendbaaz kaun hai?', 'Who is the most economical bowler?'],
+    ['sabse accha bowler kaun hai?', 'Who is the best bowler?'],
+    ['sabse accha ballebaaz kaun hai?', 'Who is the best batter?'],
+    ['sabse zyada chhakke kisne mare?', 'Who has hit the most sixes?'],
+    ['kitne chauke lage?', 'How many fours were hit?'],
+    ['pehla chakka kisne mara?', 'Who hit the first six?'],
+    ['pehli innings me kitne run bane?', 'How many runs did they make in the first innings?'],
+    ['pichhle over me kitne run aaye?', 'How many runs came in the last over?'],
+    ['is over me kya hua?', 'How is this over going?'],
+    ['aakhri wicket kab gira?', 'When did the last wicket fall?'],
+    ['dusra wicket kab gira?', 'When did the second wicket fall?'],
+    ['sabse pehle kaun out hua?', 'Who got out first?'],
+    ['abhi kaun bowling kar raha hai?', 'Who is bowling now?'],
+  ])('%s = %s', (hindi, english) => {
+    const { answer, mustName, recognised } = ask(hindi);
+    expect(recognised).toBe(true);
+    expect({ answer, mustName }).toEqual({
+      answer: ask(english).answer,
+      mustName: ask(english).mustName,
+    });
+  });
+
+  it('does not take "the match is over" for a question about an over', () => {
+    expect(ask('When is the match over?').question.text).toBe('when is the match over');
+    expect(ask('Is over 1 the best over?').question.text).toBe('is over 1 the best over');
   });
 });
 
@@ -314,6 +363,38 @@ describe('answers worked out by hand, in a chase', () => {
     [
       'biggest partnership for Kochi',
       'The biggest stand for Kochi Krakens is 27 off 19 balls, between Aarav Menon and Rohan Varkey.',
+    ],
+    [
+      'What is the biggest partnership?',
+      'The biggest stand of the match so far is 27 off 19 balls, between Aarav Menon and Rohan Varkey for Kochi Krakens.',
+    ],
+    [
+      'best partnership of the second innings',
+      'The biggest stand for Jaipur Jackals is 12 off 6 balls, between Manav Meena and Arjun Shekhawat.',
+    ],
+    [
+      'How big is the partnership?',
+      'Manav Meena and Arjun Shekhawat have put on 12 off 6 balls so far.',
+    ],
+    [
+      'How much did Menon and Varkey put on together?',
+      'Aarav Menon and Rohan Varkey put on 27 off 19 balls for Kochi Krakens.',
+    ],
+    [
+      'What was Pillai’s best partnership?',
+      'The biggest stand with Dev Pillai is 6 off 7 balls, between Aarav Menon and Dev Pillai',
+    ],
+    [
+      'How many runs did Varkey and Vyas add together?',
+      'Rohan Varkey and Tanmay Vyas have not batted together in this match so far.',
+    ],
+    [
+      'What was the second wicket partnership?',
+      'The second-wicket stand for Kochi Krakens was 27 off 19 balls, between Aarav Menon and Rohan Varkey.',
+    ],
+    [
+      'opening partnership',
+      'The opening stand for Jaipur Jackals is 12 off 6 balls, between Manav Meena and Arjun Shekhawat.',
     ],
     ['any hat-tricks?', 'Lakshya Saini and Rudra Gehlot have taken a hat-trick in this match.'],
     [
@@ -354,6 +435,11 @@ describe('a question that builds on earlier ones', () => {
     ],
     ['Rohan Varkey has hit 1 four and 2 sixes', 'sabse zyada run kisne banaye', 'usne kitne sixes'],
     [
+      'The quietest overs so far went for 0 runs each',
+      'sabse mehnga over kaun sa tha?',
+      'aur sabse sasta?',
+    ],
+    [
       'Lakshya Saini has been the best bowler so far with 6/0',
       'Who is the top scorer?',
       'And the best bowler?',
@@ -383,7 +469,7 @@ describe('a question that builds on earlier ones', () => {
     ],
     ['The match is still on', 'Who is the top scorer?', 'Can they still win this?'],
     [
-      'Over 2 for Kochi Krakens, bowled by Tanmay Vyas, went for 17 runs and 1 wicket',
+      'Over 2 of the Kochi Krakens innings, bowled by Tanmay Vyas, went for 17 runs and 1 wicket',
       'Which was the most expensive over?',
       'Who bowled that over?',
     ],
@@ -393,8 +479,8 @@ describe('a question that builds on earlier ones', () => {
       'Who bowled that over?',
       'And the cheapest?',
     ],
-    ['Over 3 for Kochi Krakens', 'What happened in over 2?', 'And the next one?'],
-    ['Over 1 for Jaipur Jackals', 'What happened in over 2?', 'And the last one?'],
+    ['Over 3 of the Kochi Krakens innings', 'What happened in over 2?', 'And the next one?'],
+    ['Over 1 of the Jaipur Jackals innings', 'What happened in over 2?', 'And the last one?'],
     [
       'Manav Meena is the top scorer with 11 runs off 5 balls',
       'Who is the top scorer?',
@@ -812,6 +898,51 @@ describe('checking what a model wrote', () => {
   it('wants a name when the question is who, not when it is what the score was', () => {
     expect(check('What was the score at the first wicket?', 'It fell at 6/1.')).toBeNull();
     expect(check('Who got out first?', 'The first wicket fell at 6/1.')).toBe('off topic');
+  });
+
+  it('tells the model whom everybody plays for', () => {
+    const given = (question: string) => retrieve(question, facts, names).facts.map((f) => f.text);
+    expect(given('What happened in over 2?')).toContainEqual(
+      expect.stringMatching(
+        /^Over 2 of innings 1, bowled by Tanmay Vyas for Jaipur Jackals: 17 runs/,
+      ),
+    );
+    expect(given('Who is the best bowler?')).toContainEqual(
+      expect.stringMatching(/^Tanmay Vyas bowling for Jaipur Jackals: 1 over/),
+    );
+    expect(given('Who is the top scorer?')).toContainEqual(
+      expect.stringMatching(/^Rohan Varkey batting for Kochi Krakens: 20 runs/),
+    );
+  });
+
+  it.each([
+    'Tanmay Vyas bowled over 2 for Jaipur Jackals and gave away 17 runs.',
+    'Over 2 of the Kochi Krakens innings, bowled by Tanmay Vyas, went for 17 runs.',
+    'Over 2 for Kochi Krakens was bowled by Tanmay Vyas for 17 runs.',
+    'Vyas took a wicket in over 2 but gave away 17, a good one for Kochi Krakens.',
+    'Tanmay Vyas bowled to Rohan Varkey, who hit 2 sixes for Kochi.',
+    'Tanmay Vyas bowled over 2 and it brought 17 runs for Kochi Krakens.',
+    'Tanmay Vyas does not play for Kochi Krakens.',
+    'The batter for Kochi facing Tanmay Vyas was Rohan Varkey.',
+  ])('accepts "%s"', (answer) => {
+    expect(check('What happened in over 2?', answer)).toBeNull();
+  });
+
+  it.each([
+    'In over 2 Tanmay Vyas bowled for Kochi Krakens and gave away 17 runs.',
+    'Tanmay Vyas took 1 wicket for Kochi in over 2.',
+    'Over 2 went for 17 runs. Tanmay Vyas was the bowler. He bowled it for the Kochi Krakens.',
+    'Rohan Varkey hit 2 sixes in it for Jaipur.',
+  ])('refuses a player in the wrong team, as in "%s"', (answer) => {
+    expect(check('What happened in over 2?', answer)).toContain('does not play for');
+  });
+
+  it('leaves the past of a player to the record books', () => {
+    const past = { about: [], text: 'The record books cover the IPL up to 1 June 2026.' };
+    const claim = 'Tanmay Vyas once played for Kochi Krakens.';
+    const found = retrieve('Tanmay Vyas', facts, names).facts;
+    expect(new FactCheck(found, names).problemWith(claim)).toContain('does not play for');
+    expect(new FactCheck([...found, past], names).problemWith(claim)).toBeNull();
   });
 
   it('does not let a model change how somebody got out', () => {

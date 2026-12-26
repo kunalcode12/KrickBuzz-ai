@@ -16,7 +16,7 @@ import type { RateLimiter } from '../lib/rate-limit';
 import type { LiveMatch } from '../matches/live-match';
 import { MatchFacts } from './facts';
 import { buildPrompt, NOT_IN_DATA } from './prompt';
-import { Names, type Exchange } from './question';
+import { Names, normalise, type Exchange } from './question';
 import { REFUSAL, retrieve, type Retrieval } from './retrieval';
 
 const QUESTIONS = 10;
@@ -84,7 +84,7 @@ export class AskService {
     const found = retrieve(question, new MatchFacts(match.state, match.balls), names, history);
     for (const label of found.steps) yield { type: 'step', label };
 
-    const key = `${match.lastSeq}:${found.question.text}`;
+    const key = `${match.lastSeq}:${normalise(question)}`;
     const cached = found.question.isFollowUp ? undefined : this.answers.get(key);
     let response: AskResponse;
     if (cached || found.facts.length === 0 || found.refused) {

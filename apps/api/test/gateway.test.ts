@@ -87,6 +87,20 @@ describe('failover', () => {
     expect((await gateway.complete(request)).text).toBe('He strikes at 133.33.');
   });
 
+  it.each(['silently', 'length'] as const)(
+    'does not take half a number for the answer when a text is cut off (%s)',
+    async (cutOff) => {
+      const { gateway, quotas } = await gatewayFor(({ provider }) =>
+        provider === 'groq' ? { say: 'They need 10', cutOff } : 'They need 103 runs.',
+      );
+      const events = await collect(gateway);
+      expect(textOf(events)).toBe('They need 10|They need 103 runs.');
+      expect(events.at(-1)).toEqual({ type: 'end', model: 'gemini/gemini-model' });
+      // It is rare, so the model gets the next question again.
+      expect(quotas[0]!.pausedUntil).toBeLessThanOrEqual(Date.now());
+    },
+  );
+
   it('does not wait for a model that says nothing', async () => {
     const { gateway } = await gatewayFor(({ provider }) =>
       provider === 'groq' ? { silence: true } : 'Quick answer',

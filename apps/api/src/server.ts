@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { createApp } from './app';
 import { loadConfig } from './config';
 import { createContainer } from './container';
+import { stayAwake } from './lib/stay-awake';
 
 const SHUTDOWN_MS = 15_000;
 
@@ -14,6 +15,7 @@ container.hub.attach(server);
 server.listen(config.port, () => {
   log.info(`API ready on http://localhost:${config.port}`);
   container.runner.start();
+  if (config.publicUrl) stayAwake(config.publicUrl, log);
 });
 
 let closing = false;

@@ -9,6 +9,7 @@ import {
   type BatterLine,
   type BowlerLine,
   type FallOfWicket,
+  type FixtureTeam,
   type InningsState,
   type MatchState,
   type OverLine,
@@ -50,6 +51,10 @@ export class MatchFacts {
     return this.state.innings.find((i) => i[role].lineup.includes(player)) ?? null;
   }
 
+  private teamOf(player: string): FixtureTeam {
+    return this.state.fixture.teams.find((team) => team.lineup.includes(player))!;
+  }
+
   score(innings: InningsState): Fact {
     const rate = runRate(innings.runs, innings.legalBalls);
     return {
@@ -85,14 +90,14 @@ export class MatchFacts {
   batter(line: BatterLine): Fact {
     return {
       about: [line.name],
-      text: `${line.name} batting: ${plural(line.runs, 'run')}${landmark(line.runs)}, off ${plural(line.balls, 'ball')}, ${plural(line.fours, 'four')}, ${plural(line.sixes, 'six', 'sixes')}, strike rate ${strikeRate(line.runs, line.balls)}, ${line.dismissal ? `out, ${howOut(line.dismissal)}` : 'not out'}.`,
+      text: `${line.name} batting for ${this.teamOf(line.name).name}: ${plural(line.runs, 'run')}${landmark(line.runs)}, off ${plural(line.balls, 'ball')}, ${plural(line.fours, 'four')}, ${plural(line.sixes, 'six', 'sixes')}, strike rate ${strikeRate(line.runs, line.balls)}, ${line.dismissal ? `out, ${howOut(line.dismissal)}` : 'not out'}.`,
     };
   }
 
   bowler(line: BowlerLine): Fact {
     return {
       about: [line.name],
-      text: `${line.name} bowling: ${oversText(line.legalBalls)}, ${plural(line.maidens, 'maiden')}, ${plural(line.runs, 'run')} given away, ${plural(line.wickets, 'wicket')}, economy ${economy(line)}, ${plural(line.dots, 'dot ball')}, ${plural(line.wides, 'wide')}, ${plural(line.noBalls, 'no-ball')}.`,
+      text: `${line.name} bowling for ${this.teamOf(line.name).name}: ${oversText(line.legalBalls)}, ${plural(line.maidens, 'maiden')}, ${plural(line.runs, 'run')} given away, ${plural(line.wickets, 'wicket')}, economy ${economy(line)}, ${plural(line.dots, 'dot ball')}, ${plural(line.wides, 'wide')}, ${plural(line.noBalls, 'no-ball')}.`,
     };
   }
 
@@ -103,7 +108,7 @@ export class MatchFacts {
     const bowled = this.inningsOf(name, 'bowling');
     const bat = batted?.batters.find((b) => b.name === name);
     const bowl = bowled?.bowlers.find((b) => b.name === name);
-    const team = this.state.fixture.teams.find((t) => t.lineup.includes(name))!;
+    const team = this.teamOf(name);
     facts.push({
       about: [name],
       text: `${name} plays for ${team.name}${team.keeper === name ? ' and keeps wicket' : ''}.`,
@@ -137,11 +142,12 @@ export class MatchFacts {
     };
   }
 
+  /** Names both sides. From one alone, a model may take the bowler for one of the batting team. */
   over(innings: InningsState, over: OverLine): Fact {
     const marks = over.balls.map((b) => b.label).join(' ');
     return {
       about: [over.bowler],
-      text: `Over ${over.over + 1} of innings ${innings.number}, bowled by ${over.bowler}: ${plural(over.runs, 'run')}, ${plural(over.wickets, 'wicket')} (${marks})${over.complete ? '' : ', still going on'}. ${innings.batting.name} were ${over.total.runs}/${over.total.wickets} after it.`,
+      text: `Over ${over.over + 1} of innings ${innings.number}, bowled by ${over.bowler} for ${innings.bowling.name}: ${plural(over.runs, 'run')}, ${plural(over.wickets, 'wicket')} (${marks})${over.complete ? '' : ', still going on'}. ${innings.batting.name} were ${over.total.runs}/${over.total.wickets} after it.`,
     };
   }
 
@@ -153,7 +159,7 @@ export class MatchFacts {
   partnerships(innings: InningsState): Fact[] {
     return innings.partnerships.map((p, i) => ({
       about: [...p.batters, innings.batting.name],
-      text: `Partnership for wicket ${p.wicket}${i === innings.partnerships.length - 1 && !innings.closed ? ' (batting now)' : ''}: ${p.batters.join(' and ')}, ${plural(p.runs, 'run')} off ${plural(p.balls, 'ball')}.`,
+      text: `Partnership for wicket ${p.wicket} of ${innings.batting.name}${i === innings.partnerships.length - 1 && !innings.closed ? ' (batting now)' : ''}: ${p.batters.join(' and ')}, ${plural(p.runs, 'run')} off ${plural(p.balls, 'ball')}.`,
     }));
   }
 
@@ -295,7 +301,7 @@ export class MatchFacts {
       if (line) {
         facts.push({
           about: [line.name],
-          text: `${line.name} is batting, ${role}: ${line.runs} off ${plural(line.balls, 'ball')}.`,
+          text: `${line.name} is batting for ${this.teamOf(line.name).name}, ${role}: ${line.runs} off ${plural(line.balls, 'ball')}.`,
         });
       }
     }
@@ -303,7 +309,7 @@ export class MatchFacts {
     if (bowling) {
       facts.push({
         about: [bowling.name],
-        text: `${bowling.name} is the current bowler: ${bowling.wickets}/${bowling.runs} from ${oversText(bowling.legalBalls)}.`,
+        text: `${bowling.name} is the current bowler for ${this.teamOf(bowling.name).name}: ${bowling.wickets}/${bowling.runs} from ${oversText(bowling.legalBalls)}.`,
       });
     }
     return facts;

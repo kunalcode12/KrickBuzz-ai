@@ -1,7 +1,7 @@
 import type { ModelStatus } from '@krikbuzz/shared';
 import type { Logger } from '../lib/logger';
 import type { ProviderId } from './models';
-import { AiError, streamChat, type PromptMessage } from './openai-client';
+import { AiError, CutOffError, streamChat, type PromptMessage } from './openai-client';
 import type { ModelQuota } from './quota';
 
 export interface AiRequest {
@@ -148,6 +148,7 @@ export class AiGateway {
     const message = error instanceof Error ? error.message : String(error);
     this.log.warn({ model: quota.id, status, reason: message }, 'AI model failed, trying the next');
 
+    if (error instanceof CutOffError) return;
     if (status === 429) {
       quota.pause((error as AiError).retryAfterMs ?? PAUSE.busy);
       return;

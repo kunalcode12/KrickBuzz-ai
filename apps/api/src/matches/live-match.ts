@@ -138,7 +138,9 @@ export class LiveMatch {
   }
 
   planReplay(since: number): ReplayPlan {
-    const fresh = this.fixtureStartsAt - 1;
+    // Until a new match has its first ball, there is only the one that has just ended to show.
+    const first = this.balls[0] ?? this.log[0];
+    const fresh = first ? first.seq - 1 : this.lastSeq;
     if (since > this.lastSeq) return { after: fresh, resync: 'That ball has not been bowled yet' };
     if (this.lastSeq - since > MAX_REPLAY) {
       return { after: fresh, resync: 'Too far behind, starting from the current match' };

@@ -27,6 +27,8 @@ const envSchema = z.object({
   LOG_LEVEL: text,
   /** Set by Render, and different for every running copy of a service. */
   RENDER_INSTANCE_ID: text,
+  /** Set by Render too: where the service can be reached from outside. */
+  RENDER_EXTERNAL_URL: text,
 
   DATABASE_URL: text,
   DATABASE_POOL_SIZE: count(5),
@@ -79,6 +81,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     port: e.PORT,
     /** Two servers with the same name would each believe that the other's turn to bowl is theirs. */
     serverId: e.RENDER_INSTANCE_ID ?? `${hostname()}:${e.PORT}`,
+    publicUrl: e.RENDER_EXTERNAL_URL,
     logLevel: e.LOG_LEVEL ?? (e.NODE_ENV === 'test' ? 'silent' : 'info'),
     database: { url: e.DATABASE_URL, poolSize: e.DATABASE_POOL_SIZE },
     redisUrl: e.REDIS_URL,

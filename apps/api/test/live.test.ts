@@ -151,6 +151,24 @@ describe('looping forever', () => {
     await server.close();
   });
 
+  it('always has balls to show, also in the seconds before the first one of a new match', async () => {
+    const server = await startServer();
+    const last = await server.bowlUntil(() => server.container.match.state.fixture.number === 2);
+    const startingOver = async () => {
+      const { body } = await server.get('/api/matches/demo/balls?since=999999');
+      return body.balls.map((b: Ball) => b.seq);
+    };
+    expect(await startingOver()).toEqual(range(1, last.seq));
+    const fan = await watch(server.address, 999_999);
+
+    const [first] = await server.bowl();
+    expect(await startingOver()).toEqual([first!.seq]);
+    await waitFor(() => fan.seqs.at(-1) === first!.seq);
+    expect(fan.seqs).toEqual(range(1, first!.seq));
+    fan.close();
+    await server.close();
+  });
+
   it('continues exactly where it stopped after a restart', async () => {
     const database = await openTestDatabase();
     const before = await startServer({ database });
@@ -184,5 +202,14 @@ describe('replay limits', () => {
     expect(match.planReplay(4990)).toEqual({ after: 4990, resync: null });
     expect(match.planReplay(3000)).toEqual({ after: 3000, resync: null });
     expect(match.planReplay(0)).toMatchObject({ after: 5000, resync: expect.any(String) });
+
+    // The same after a restart between two matches: the finished one is all there is.
+    const previous = range(4761, 5000).map((seq) => ({ seq })) as Ball[];
+    const waiting = new LiveMatch('demo', fixture as never, {
+      previous,
+      current: [],
+      lastSeq: 5000,
+    });
+    expect(waiting.planReplay(0)).toMatchObject({ after: 4760, resync: expect.any(String) });
   });
 });

@@ -23,6 +23,14 @@ export class AiError extends Error {
   }
 }
 
+/** The text ends too early, maybe in the middle of a number. The next try is mostly fine. */
+export class CutOffError extends AiError {
+  constructor(ending: string) {
+    super(`The text was cut off: ${ending}`);
+    this.name = 'CutOffError';
+  }
+}
+
 /** Reads "data: ..." lines from a server-sent event stream. */
 async function* readEvents(body: ReadableStream<Uint8Array>): AsyncGenerator<string> {
   const decoder = new TextDecoder();
@@ -81,14 +89,22 @@ export async function* streamChat(
   onHeaders?.(response.headers);
   if (!response.ok || !response.body) throw await failure(response);
 
+  // Now and then Gemini hangs up in the middle of a word. Only a missing ending gives that away.
+  let ending: string | undefined;
   for await (const data of readEvents(response.body)) {
-    if (data === '[DONE]') return;
+    if (data === '[DONE]') {
+      ending ??= 'stop';
+      break;
+    }
     const chunk = JSON.parse(data) as {
       error?: { message?: string; code?: number };
-      choices?: { delta?: { content?: string | null } }[];
+      choices?: { delta?: { content?: string | null }; finish_reason?: string | null }[];
     };
     if (chunk.error) throw new AiError(chunk.error.message ?? 'Stream failed', chunk.error.code);
-    const text = chunk.choices?.[0]?.delta?.content;
+    const [choice] = chunk.choices ?? [];
+    const text = choice?.delta?.content;
     if (text) yield text.replace(/[\u00a0\u202f]/g, ' ').replace(/[\u2010\u2011]/g, '-');
+    ending = choice?.finish_reason ?? ending;
   }
+  if (ending !== 'stop') throw new CutOffError(ending ?? 'no ending');
 }

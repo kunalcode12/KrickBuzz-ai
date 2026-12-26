@@ -85,6 +85,38 @@ export const normalise = (text: string) =>
     .replace(/_/g, '.')
     .trim();
 
+/** Hindi in English letters, spelled in all the usual ways, and what the topics call it. */
+const IN_ENGLISH: [RegExp, string][] = [
+  [/\bsabse (?:zyada|ziyada|jyada|jada)\b/g, 'most'],
+  [/\bsabse kam\b/g, 'fewest'],
+  [/\bsabse (?:bad|lamb)[aei]\b/g, 'biggest'],
+  [/\bsabse m[aeh]+ng[aei]\b/g, 'most expensive'],
+  [/\bsabse sast[aei]\b/g, 'cheapest'],
+  [/\bsabse kanjoos\b/g, 'most economical'],
+  [/\bsabse acc?h+[aei]\b/g, 'best'],
+  [/\b(?:sabse )?p[ae]hl[aei] kaun\b/g, 'who first'],
+  [/\b(?:sabse )?p[ae]hl[aei]\b/g, 'first'],
+  [/\bd(?:u|oo)sr[aei]\b/g, 'second'],
+  [/\bt(?:i|ee)sr[aei]\b/g, 'third'],
+  [/\b(?:aa?kh[ia]?ri|pich+l[aei])\b/g, 'last'],
+  // "Is over me kitne run aaye", but not "the match is over".
+  [/\bis over(?= (?:me|mein|main|ka|ke|ki|kitn[aei])\b)/g, 'this over'],
+  [/\bch+ak+a\b/g, 'six'],
+  [/\bch+ak+e\b/g, 'sixes'],
+  [/\bchauk+a\b/g, 'four'],
+  [/\bchauk+e\b/g, 'fours'],
+  [/\bgendbaa?[zj]i\b/g, 'bowling'],
+  [/\bgendbaa?[zj]\b/g, 'bowler'],
+  [/\bball?ebaa?[zj]i\b/g, 'batting'],
+  [/\bball?ebaa?[zj]\b/g, 'batter'],
+  [/\bsaa?jh[ae]daa?ri\b/g, 'partnership'],
+  [/\bpaa?ri\b/g, 'innings'],
+];
+
+/** The words of a fan, the way the topics know them. */
+const read = (message: string) =>
+  IN_ENGLISH.reduce((text, [hindi, english]) => text.replace(hindi, english), normalise(message));
+
 /** Edits needed to turn one word into the other, or `limit + 1` as soon as it is hopeless. */
 function distance(a: string, b: string, limit: number): number {
   if (Math.abs(a.length - b.length) > limit) return limit + 1;
@@ -127,6 +159,11 @@ export class Names {
 
   isPlayer(name: string): boolean {
     return this.players.some((p) => p.name === name);
+  }
+
+  /** Undefined for somebody who is not in this match. */
+  teamOf(player: string): FixtureTeam | undefined {
+    return this.teams.find((team) => team.lineup.includes(player));
   }
 
   /** In the order they are mentioned. Turn `typos` off for text that was not typed by a person. */
@@ -278,7 +315,7 @@ function completed(text: string, names: Names, history: Exchange[]): Question | 
   // "And who is second?" continues the last ranking, even if something else was asked in between.
   const comparing = text.search(EXTREMES) >= 0 || PLACE.test(text);
   const lastAsked = (about?: RegExp) =>
-    history.findLastIndex((m) => m.role === 'user' && (about?.test(normalise(m.content)) ?? true));
+    history.findLastIndex((m) => m.role === 'user' && (about?.test(read(m.content)) ?? true));
   const ranking = comparing ? lastAsked(RANKING) : -1;
   const at = ranking >= 0 ? ranking : lastAsked();
   if (at < 0) return null;
@@ -299,8 +336,8 @@ const CRICKET_WORDS = `ball batted boundaries boundary bowl came catches centuri
   dot dots duck ducks face faced fell fewest fifties fifty figures gave given gone got hat hit
   hundred left lost maiden maidens man no non opened outs six slowest taken took trick tricks when
   where whom wide wides win won
-  aakhri banaye chakke chauke diye gira gire jyada kaun kis kiska kisne kitna kitne kitni liye maare
-  mare pehla pehle sabse zyada`.split(/\s+/);
+  aaye bana banaye bane diye gaya gira gire hue hui kab kaun kis kiska kiski kisne kitna kitne kitni
+  lage liya liye maara maare mara mare sa sabse sabhi thi wala zyada`.split(/\s+/);
 
 const KNOWN_WORDS = new Set([
   ...ORDINARY_WORDS,
@@ -314,12 +351,12 @@ const WANTS_A_GUESS = /\b(will|would|could|should)\b/;
 
 /** `history` holds the conversation so far, oldest first. It shows who, or which over, is meant. */
 export function parseQuestion(raw: string, names: Names, history: Exchange[] = []): Question {
-  const text = normalise(raw);
+  const text = read(raw);
   const whole = completed(text, names, history);
   if (whole) return whole;
 
   const isFollowUp = [HE, THEY, THAT_OVER, CARRIES_ON].some((words) => words.test(text));
-  let subject = namedIn(raw, names);
+  let subject = namedIn(text, names);
   const exactBall = ballIn(text);
   let over = exactBall?.over ?? overIn(text);
 
@@ -327,16 +364,16 @@ export function parseQuestion(raw: string, names: Names, history: Exchange[] = [
     const about =
       over === null &&
       THAT_OVER.test(text) &&
-      history.findLast(({ content }) => overIn(normalise(content)) !== null)?.content;
+      history.findLast(({ content }) => overIn(read(content)) !== null)?.content;
     if (about) {
-      over = overIn(normalise(about));
+      over = overIn(read(about));
       subject = { ...NOBODY, teams: names.teamsIn(about) };
     } else {
       subject = whoIsMeant(text, names, history);
     }
   }
   const ball = exactBall?.ball ?? null;
-  const words = names.wordsAround(raw);
+  const words = names.wordsAround(text);
   const isGeneral = words.every((word) => SMALL_WORDS.has(word));
   const isPlain =
     !WANTS_A_GUESS.test(text) && words.every((word) => KNOWN_WORDS.has(word) || /^\d/.test(word));

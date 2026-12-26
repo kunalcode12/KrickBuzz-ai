@@ -4,8 +4,8 @@ A cricket match centre for your phone, with a live match that never ends. Every 
 in well under a second. Fans guess the runs in the next over, watch from a seat in the stadium, argue
 in the chat, and ask the match questions in plain language.
 
-[Open the app](https://YOUR-APP.vercel.app) ·
-[API](https://YOUR-API.onrender.com/api/health) ·
+[Open the app](https://krick-buzz-ai.vercel.app) ·
+[API](https://krikbuzz-api-bevf.onrender.com/api/health) ·
 [API reference](docs/API.md) ·
 [How it works](docs/ARCHITECTURE.md)
 
@@ -89,15 +89,15 @@ Two checks also work on a server that is already deployed:
 
 ```bash
 # Goes through every endpoint the brief asks for
-CONTRACT_URL=https://YOUR-API.onrender.com npm run contract -w @krikbuzz/api
+CONTRACT_URL=https://krikbuzz-api-bevf.onrender.com npm run contract -w @krikbuzz/api
 
 # Connects 100 fans. Every ball has to reach all of them within a second, and the ones who
 # are cut off have to get back everything they missed
-npm run live-check -- https://YOUR-API.onrender.com --fans 100
+npm run live-check -- https://krikbuzz-api-bevf.onrender.com --fans 100
 ```
 
 In PowerShell the first one is
-`$env:CONTRACT_URL='https://YOUR-API.onrender.com'; npm run contract -w @krikbuzz/api`.
+`$env:CONTRACT_URL='https://krikbuzz-api-bevf.onrender.com'; npm run contract -w @krikbuzz/api`.
 
 ## Finding your way around
 
@@ -149,9 +149,9 @@ The API creates its tables when it starts for the first time.
 
 ## Good to know
 
-- On Render's free plan the API falls asleep after 15 minutes without visitors. The next visit wakes
-  it up, which takes about a minute, and the match goes on from the ball where it stopped. Any free
-  uptime monitor that opens `/api/health` keeps it awake.
+- Render's free plan puts a server to sleep after 15 minutes without a request. So the API calls its
+  own address every five minutes, and the match goes on when nobody is there. That takes 744 of the
+  750 free hours in a long month, so keep no second free server in the same account.
 - The free AI plans allow about 1,350 requests a day in total. When they are used up, fans keep the
   commentary line that came with the ball, and answers come straight from the scorecard.
 - iPhones only allow alerts once the app is on the Home Screen (iOS 16.4 or later).

@@ -42,6 +42,13 @@ const CLEARLY_A_TOTAL = new RegExp(
   'gu',
 );
 
+/**
+ * "Khan bowled over 3 for Kochi": whether he did not, and the words that may name the team. A comma
+ * or an "and" ends the thought, as in "he took a wicket, a blow for Kochi".
+ */
+const PLAYED_FOR =
+  /(\bnot |\bnever |n['’]t )?\b(?:bat|bowl|play|open|scor|took|tak|hit)\w*(?:(?! (?:and|but|which|that|when|while|as) )[^,;:.!?]|\.\d){0,40}? for (?:the )?((?:\p{L}+[ -]?){1,3})/giu;
+
 /** Models know a lot about real players. None of it belongs into an answer about this match. */
 const FROM_ELSEWHERE =
   /\b(captain\w*|skipper|career|legend\w*|record\w*|veteran|former|retire\w*|season|trophy|titles?|debut|ranked|world cup|ipl)\b/i;
@@ -89,6 +96,9 @@ export class FactCheck {
     const total = isAboutTheTeam ? undefined : this.teamTotalIn(sentence);
     if (total !== undefined) return `the team had ${total}, not the player`;
 
+    const wrongSide = this.wrongSideIn(sentence);
+    if (wrongSide) return wrongSide;
+
     const says = (text: string, words: string) => text.toLowerCase().includes(words);
     const wayOut = WAYS_OUT.find((w) => says(sentence, w) && !sources.some((s) => says(s, w)));
     if (wayOut) return `nobody was ${wayOut}`;
@@ -135,6 +145,25 @@ export class FactCheck {
     );
     const numbers = numbersIn(sentence.replace(CLEARLY_A_TOTAL, ''));
     return numbers.find((n) => totals.has(n) && !own.has(n));
+  }
+
+  /** An over belongs to the batting side, so a model may think that its bowler does too. */
+  private wrongSideIn(sentence: string): string | undefined {
+    // Real players change teams. With the record books among the facts, this may be about the past.
+    if (this.facts.some(({ text }) => FROM_ELSEWHERE.test(text))) return undefined;
+    for (const match of sentence.matchAll(PLAYED_FOR)) {
+      const [words, denied, ending] = match;
+      const [team, another] = this.names.teamsIn(ending!);
+      if (denied || !team || another) continue;
+      const before = sentence.slice(0, match.index + words.length - ending!.length);
+      const named = this.names.playersIn(before, false);
+      const players = (named.length > 0 ? named : this.subjects).filter((name) =>
+        this.names.teamOf(name),
+      );
+      const isRight = players.some((name) => this.names.teamOf(name) === team);
+      if (players.length > 0 && !isRight) return `${players[0]} does not play for ${team.name}`;
+    }
+    return undefined;
   }
 
   private unknownNameIn(sentence: string): string | undefined {

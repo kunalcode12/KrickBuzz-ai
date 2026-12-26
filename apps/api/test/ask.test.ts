@@ -143,6 +143,15 @@ describe('with a model', () => {
     expect((await ask('who is the top scorer?')).body.answer).toEqual(isTopScorerAnswer(top));
   });
 
+  it('never leaves a fan with half an answer', async () => {
+    let say = '';
+    const { stream } = await start(() => ({ say, cutOff: 'silently' }));
+    say = `The top scorer is ${(await topScorer()).name}. He has made 1`;
+    const events = await stream('who is the top scorer?');
+    expect(shown(events)).toEqual(isTopScorerAnswer(await topScorer()));
+    expect(events.at(-1)).toMatchObject({ answeredBy: 'scorecard' });
+  });
+
   it('passes on a refusal from the model', async () => {
     const { stream } = await start(() => 'NOT_IN_DATA');
     const events = await stream('Is this a day game?');
@@ -213,7 +222,7 @@ describe('with a model', () => {
     expect(answer!.role).toBe('assistant');
     expect(followUp!.content).toContain('and his strike rate?');
     // "his" was resolved from the conversation, so the facts are about the right player.
-    expect(followUp!.content).toContain(`${name} batting:`);
+    expect(followUp!.content).toContain(`${name} batting for `);
   });
 });
 

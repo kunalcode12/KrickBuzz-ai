@@ -368,6 +368,10 @@ search is made of 40 [topics](../apps/api/src/ask/topics), such as the top score
 the runs needed. Each one recognises its questions, works out the answer from the live scorecard, and
 adds the facts behind it. This also means that the data is never older than the last ball.
 
+Fans also write Hindi in English letters. The usual words are put into English first, so "sabse kam"
+becomes "fewest", and both languages share the topics. A question in Hindi letters goes to the model
+with the whole scorecard.
+
 The model only does what it is good at, which is language. When a hundred fans tap the same
 suggestion after the same ball, one answer serves them all.
 
@@ -406,6 +410,8 @@ Some of these checks exist because real models got it wrong while this was built
 | Mixed up the last wickets of the two innings      | The latest wicket of the match is one of the facts           |
 | Overlooked the answer to a plain question         | The fan gets the worked-out answer and not a refusal         |
 | Had a batter caught who was bowled                | The way out has to match the scorecard                       |
+| Took a bowler for one of the batting side         | Every fact names the team, and nobody can change sides       |
+| Stopped in the middle of a number                 | No proper ending, no answer. The next model starts over      |
 | Told of an edge, or a fifty, that never happened  | Such words are only allowed when the ball says so            |
 | Wrote about "the chase" in the first innings      | Stories of a first innings can't speak of one                |
 | Answered in the language of the previous question | The language is worked out in code and stated in the request |
@@ -462,6 +468,7 @@ is bowling, and lets messages go missing.
 | The GIF library               | The search says so and can be tried again. Stickers still work                                                        |
 | The 3D graphics of a device   | The stadium starts again. If that doesn't help, it offers the scoreboard                                              |
 | A new version is deployed     | A short reconnect. The old server hands the match over before it stops                                                |
+| The free server falls asleep  | Should not happen, because it calls itself every five minutes. Otherwise a pause of about half a minute               |
 | A phone that reads too slowly | It is cut off, reconnects and catches up. It can't slow down anyone else                                              |
 | Something nobody thought of   | The error is logged, and the server hands over the match and restarts                                                 |
 
@@ -519,7 +526,7 @@ are off for people who prefer less motion.
 
 ## How fast it is
 
-All of this was measured with production builds on a laptop.
+Unless it says otherwise, this was measured with production builds on a laptop.
 
 | Fans on one server | Ball reaches the last fan (median) | Worst | CPU time per ball |
 | -----------------: | ---------------------------------: | ----: | ----------------: |
@@ -527,6 +534,17 @@ All of this was measured with production builds on a laptop.
 |              1,000 |                              23 ms | 36 ms |             34 ms |
 |              2,000 |                              41 ms | 62 ms |             46 ms |
 |              3,000 |                              52 ms | 55 ms |             82 ms |
+
+**On the live link,** from a laptop 90 ms away:
+
+- With 100 fans every ball reached all of them, usually within 6 ms of each other and never more than
+  0.3 seconds apart. The longest wait for a ball was 2.5 seconds.
+- From an admin's click to the moment when the last of 50 fans had the ball, it took 0.1 to 0.15
+  seconds. That includes the way to Singapore and back.
+- Fans who were cut off got back every ball they had missed, in order.
+- In 13 minutes of watching, 317 balls arrived. None was missing, and none came twice.
+- With the laptop as a second server, 50 fans on each of the two got every ball once and in order. The
+  second server was 14 ms behind, and the chat went both ways.
 
 **On a tenth of a CPU and 512 MB of memory,** which is what Render gives for free and what Linux can
 limit a program to:

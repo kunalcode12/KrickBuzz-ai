@@ -75,7 +75,7 @@ export const mostOvers = whoHasMost({
 export const mostConceded = whoHasMost({
   ...amongBowlers,
   matches:
-    /\b(conced\w*|gave|given|giving|(gone|went|hit) for|leak\w*)\b.*\bmost runs\b|\bmost runs (conceded|given)\b|\bsabse .*\bruns? .*\bdiy[ae]\b/,
+    /\b(conced\w*|gave|given|giving|(gone|went|hit) for|leak\w*)\b.*\bmost runs\b|\bmost runs (conceded|given)\b|\bmost runs? .*\bdiy[ae]\b/,
   count: (b) => b.runs,
   inWords: (b) => `given away the most runs so far, ${b.runs}`,
   nobodyYet: 'Nobody has given away a run yet.',
@@ -83,7 +83,9 @@ export const mostConceded = whoHasMost({
 
 export const economical: Topic = {
   step: 'Comparing the bowlers',
-  matches: says(/\b(econom\w*|expensive|tightest|costl\w+|worst bowler)\b/),
+  matches: says(
+    /\b(econom\w*|expensive|tightest|costl\w+|worst bowler)\b|\b(conced\w*|gave|given|giving)\b.*\b(fewest|least) runs\b|\b(fewest|least) runs (conceded|given)\b|\b(fewest|least) runs? .*\bdiy[ae]\b/,
+  ),
   find: (m, q) => {
     const enough = allBowlers(chosen(m, q, 'bowling')).filter(
       (b) => b.legalBalls >= BALLS_PER_OVER,

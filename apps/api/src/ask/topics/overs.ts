@@ -100,7 +100,7 @@ export const thatOver: Topic = {
     // Said outright, or a model may not see that over 12 is "the last over".
     const isLast = q.over === null && over.complete ? ' That is the last completed over.' : '';
     return {
-      answer: `Over ${over.over + 1} for ${innings.batting.name}, bowled by ${over.bowler}, ${over.complete ? 'went for' : 'has gone for'} ${plural(over.runs, 'run')}${wickets}${over.complete ? '' : ' so far'}: ${marks}.${isLast}`,
+      answer: `Over ${over.over + 1} of the ${innings.batting.name} innings, bowled by ${over.bowler}, ${over.complete ? 'went for' : 'has gone for'} ${plural(over.runs, 'run')}${wickets}${over.complete ? '' : ' so far'}: ${marks}.${isLast}`,
       facts: [
         m.over(innings, over),
         ...m.balls

@@ -186,8 +186,9 @@ costs nothing until something changes.
   a better one. `voices` may hold the same ball as told by another commentator, for example
   `{ "toofan": "Arreee, what a shot!" }`.
 - Up to 2000 balls (about eight games) are replayed. If `since` is further back than that, or in the
-  future, the answer starts with the first ball of the current game. For a finished game, `since`
-  picks from the balls of that game.
+  future, the answer starts with the first ball of the current game. In the seconds before that ball
+  is bowled, it starts with the game that has just ended. For a finished game, `since` picks from the
+  balls of that game.
 
 ### Predictions
 
@@ -463,7 +464,7 @@ A line of commentary with a `voice` belongs to that commentator, and one without
 `reactions` holds what came in since the last one, not totals, so add it to what you have. Both kinds
 of reactions are collected and sent once a second at most, however many fans press at once.
 
-After a `resync` the balls start at `fromSeq`, the first ball of the current game. Load
+After a `resync` the balls start at `fromSeq`, by the [same rule](#balls) as above. Load
 `GET /api/matches/demo` again and carry on from there.
 
 Reconnect when the connection closes. Code 1012 means the server is restarting and 1013 means that
